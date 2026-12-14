@@ -1,0 +1,89 @@
+---
+title: ClearKey license API
+description: Reference for POST /v1/license/clearkey in openDRM: request, response, errors and real examples.
+section: docs
+---
+
+<h1>ClearKey license API</h1>
+<p class="lede"><code>POST /v1/license/clearkey</code> implements the W3C EME ClearKey license exchange behind openDRM's authorisation checks. Route: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L44">internal/license/license.go:44</a>. Handler: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L178-L228">internal/license/license.go:178-228</a>.</p>
+
+<h2 id="request">Request</h2>
+<table>
+<tr><th>Part</th><th>Details</th></tr>
+<tr><td>Method and path</td><td><code>POST /v1/license/clearkey</code></td></tr>
+<tr><td>Authentication</td><td>A playback token in <code>Authorization: Bearer &lt;token&gt;</code>. The server also accepts a <code>token</code> query parameter (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L168-L176">internal/license/license.go:168-176</a>). See <a href="/docs/tokens-and-policies/#token">Tokens</a>.</td></tr>
+<tr><td>Body</td><td>JSON, at most 64 KiB (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L39">internal/license/license.go:39</a>): <code>{"kids": ["&lt;key id&gt;", ...], "type": "temporary"}</code></td></tr>
+<tr><td><code>kids</code></td><td>Required, at least one. Each is a UUID, 32 hex characters, or base64url (padded or not) of a 16-byte key ID (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/store.go#L33-L49">internal/keystore/store.go:33-49</a>).</td></tr>
+<tr><td><code>type</code></td><td>Optional. Echoed back in the response; defaults to <code>temporary</code>. The server does not validate or act on it (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L215-L221">internal/license/license.go:215-221</a>).</td></tr>
+</table>
+<p>All requested keys must belong to the title named in the token.</p>
+
+<h2 id="response">Response</h2>
+<p>On success: HTTP 200, <code>Content-Type: application/json</code>, <code>Cache-Control: no-store</code>.</p>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>keys[].kty</code></td><td>Always <code>oct</code></td></tr>
+<tr><td><code>keys[].kid</code></td><td>Key ID, base64url without padding</td></tr>
+<tr><td><code>keys[].k</code></td><td>The 16-byte content key, base64url without padding</td></tr>
+<tr><td><code>type</code></td><td>The request's <code>type</code>, or <code>temporary</code></td></tr>
+</table>
+<p><strong>Hardware-only keys are omitted</strong> from <code>keys</code> without an error, so the player can fall back to the renditions it has keys for. If every requested key is hardware-only, the response is a 403 <code>security_level</code> instead (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L140-L152">internal/license/license.go:140-152</a>).</p>
+
+<h2 id="examples">Examples</h2>
+<p>These come from a local run of the server at the documented commit, with two keys on title <code>ip-c3</code> (one <code>sd</code>, one <code>1080p</code> hardware-only) under the <code>paid-members</code> policy of the example config. Content key values are replaced with a placeholder.</p>
+<h3>Granted: two keys requested, one returned</h3>
+<pre><code>curl -si -X POST localhost:8080/v1/license/clearkey \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"kids":["95nDCInx2uGkiHUf2Zae-Q","uiYS6lvqMjyibpQSdExuqg"],"type":"temporary"}'</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json
+
+{"keys":[{"kty":"oct","kid":"95nDCInx2uGkiHUf2Zae-Q","k":"AAAAAAAAAAAAAAAAAAAAAA"}],"type":"temporary"}</code></pre>
+<h3>Denied: only the hardware-only key requested</h3>
+<pre><code>HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"detail":{"hardware_only_keys":1},"granted":false,"message":"This device can't play this quality securely.","reason":"security_level"}</code></pre>
+<h3>Denied: token lacks the required claim</h3>
+<pre><code>HTTP/1.1 403 Forbidden
+
+{"detail":{"claim":"plan","got":"free","want":"paid"},"granted":false,"message":"Your plan doesn't include this title.","reason":"not_entitled"}</code></pre>
+<h3>Denied: no token</h3>
+<pre><code>HTTP/1.1 401 Unauthorized
+
+{"granted":false,"message":"We couldn't confirm your account. Sign in again to watch.","reason":"invalid_token"}</code></pre>
+<h3>Denied: too many devices (<code>max_streams</code> is 2)</h3>
+<pre><code>HTTP/1.1 403 Forbidden
+
+{"detail":{"active":3,"limit":2},"granted":false,"message":"You're watching on too many devices. Stop one to watch here.","reason":"concurrency"}</code></pre>
+<h3>Denied: unknown key, and bad request</h3>
+<pre><code>HTTP/1.1 404 Not Found
+
+{"detail":{"kid":"00000000-0000-0000-0000-000000000000"},"granted":false,"message":"This title isn't ready to play yet.","reason":"unknown_key"}
+
+HTTP/1.1 400 Bad Request
+
+{"granted":false,"message":"Expected a ClearKey license request with at least one key id.","reason":"bad_request"}</code></pre>
+<h3 id="errors">Errors</h3>
+<p>A refused request returns JSON with <code>granted: false</code>, a machine-readable <code>reason</code>, a <code>message</code> written for the viewer, and sometimes a <code>detail</code> object (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L249-L260">internal/license/license.go:249-260</a>; messages in <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/policy/policy.go#L22-L32">internal/policy/policy.go:22-32</a>).</p>
+<table>
+<tr><th>HTTP</th><th><code>reason</code></th><th>When</th><th>Source</th></tr>
+<tr><td>400</td><td><code>bad_request</code></td><td>Body is not valid JSON or has no <code>kids</code>; a key ID cannot be parsed; (HLS) the path key ID cannot be parsed</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L190-L200">internal/license/license.go:190-200</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L232-L236">internal/license/license.go:232-236</a></td></tr>
+<tr><td>401</td><td><code>invalid_token</code></td><td>Token missing, malformed, wrongly signed, not HS256, missing required claims, or issued in the future</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L77-L79">internal/license/license.go:77-79</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/token/token.go#L63-L118">internal/token/token.go:63-118</a></td></tr>
+<tr><td>401</td><td><code>token_expired</code></td><td>Token past <code>exp</code> plus leeway, or older than the policy's <code>max_token_age</code></td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L74-L76">internal/license/license.go:74-76</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L112-L114">internal/license/license.go:112-114</a></td></tr>
+<tr><td>403</td><td><code>not_entitled</code></td><td>The key belongs to a different title than the token, or a required claim is missing or different</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L94-L97">internal/license/license.go:94-97</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L115-L117">internal/license/license.go:115-117</a></td></tr>
+<tr><td>403</td><td><code>device_revoked</code></td><td>The viewer's device has been revoked. Nothing in the server revokes devices yet.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L125-L127">internal/license/license.go:125-127</a></td></tr>
+<tr><td>403</td><td><code>geo_blocked</code></td><td>The country header names a country in the policy's <code>blocked_countries</code></td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L129-L138">internal/license/license.go:129-138</a></td></tr>
+<tr><td>403</td><td><code>security_level</code></td><td>Every requested key is hardware-only</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L149-L152">internal/license/license.go:149-152</a></td></tr>
+<tr><td>403</td><td><code>concurrency</code></td><td>The account is already streaming on <code>max_streams</code> other devices</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L154-L165">internal/license/license.go:154-165</a></td></tr>
+<tr><td>404</td><td><code>unknown_key</code></td><td>No content key with that ID</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L87-L89">internal/license/license.go:87-89</a></td></tr>
+<tr><td>500</td><td><code>internal_error</code></td><td>Key lookup failed, or the key names a policy that is not in the config</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L90-L103">internal/license/license.go:90-103</a></td></tr>
+</table>
+
+<h2 id="cors">Browser access (CORS)</h2>
+<p>If the request has an <code>Origin</code> header that matches an entry in <code>allowed_origins</code> (or the list contains <code>"*"</code>), the server answers with <code>Access-Control-Allow-Origin</code> for that origin, allows the <code>Authorization</code> and <code>Content-Type</code> headers and the <code>GET, POST, OPTIONS</code> methods, and answers <code>OPTIONS</code> with 204 (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L268-L293">internal/license/license.go:268-293</a>). Other origins get no CORS headers.</p>
+
+<h2 id="sessions">Streams and renewal</h2>
+<p>Each granted request starts or renews a stream lease for the pair (token <code>sub</code>, token <code>device</code>). The lease lapses after <code>stream_lease_seconds</code> (default 600) without a renewal, so players that renew their license while playing keep their slot (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/session/session.go#L1-L51">internal/session/session.go:1-51</a>). The count is held in memory in one server process.</p>
+

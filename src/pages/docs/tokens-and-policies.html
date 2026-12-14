@@ -1,0 +1,83 @@
+---
+title: Tokens and policies
+description: How openDRM playback tokens are formed and verified, how policies are configured, and the server configuration file.
+section: docs
+---
+
+<h1>Tokens and policies</h1>
+
+<h2 id="token">Playback tokens</h2>
+<p>A playback token is an HS256 JWT that your backend signs with a secret it shares with openDRM. It says who the viewer is and which title they may play (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/token/token.go#L1-L133">internal/token/token.go:1-133</a>). Only <code>HS256</code> is accepted; any other <code>alg</code>, including <code>none</code>, is rejected as malformed.</p>
+<table>
+<tr><th>Claim</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>sub</code></td><td>yes</td><td>The viewer's account ID. Streams at once are counted per <code>sub</code>.</td></tr>
+<tr><td><code>title</code></td><td>yes</td><td>The title ID the viewer may play. It must equal the <code>-title</code> the requested key was created with.</td></tr>
+<tr><td><code>iat</code></td><td>yes</td><td>Issue time, Unix seconds. Used for the policy's token-age check.</td></tr>
+<tr><td><code>exp</code></td><td>yes</td><td>Expiry, Unix seconds.</td></tr>
+<tr><td><code>device</code></td><td>no</td><td>A stable ID for the device or app install. If absent, <code>default</code> is used (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L120-L124">internal/license/license.go:120-124</a>).</td></tr>
+<tr><td>anything else</td><td>no</td><td>Custom claims that policies can require, for example <code>plan</code>. String, number and boolean values are compared as text (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/token/token.go#L37-L54">internal/token/token.go:37-54</a>).</td></tr>
+</table>
+<p>The server allows <code>token_leeway_seconds</code> (default 5) of clock difference on <code>exp</code> and <code>iat</code>. Mint tokens close to the moment of playback and keep them short-lived. The Python helper defaults to 60 seconds.</p>
+<p>Example of a token payload (the token itself is <code>base64url(header).base64url(payload).base64url(signature)</code>, where the signature is HMAC-SHA256 over the first two parts):</p>
+<pre><code class="lang-json">{"sub":"user_1","title":"ip-c3","device":"dev-1","iat":1797000000,"exp":1797000060,"plan":"paid"}</code></pre>
+
+<h2 id="policies">Policies</h2>
+<p>Every content key names one policy. A policy is a set of rules (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/policy/policy.go#L39-L86">internal/policy/policy.go:39-86</a>):</p>
+<table>
+<tr><th>Field</th><th>Effect</th><th>Denial</th></tr>
+<tr><td><code>name</code></td><td>Required and unique. Keys refer to it by name.</td><td></td></tr>
+<tr><td><code>require_claims</code></td><td>Object of claim name to exact value. Every claim must be present with that value.</td><td><code>not_entitled</code></td></tr>
+<tr><td><code>max_token_age</code></td><td>Seconds. Tokens issued longer ago are refused. <code>0</code> or absent: only <code>exp</code> applies.</td><td><code>token_expired</code></td></tr>
+<tr><td><code>max_streams</code></td><td>How many devices one account may stream on at once. <code>0</code> or absent: no limit. If one request involves several policies, the smallest non-zero limit applies.</td><td><code>concurrency</code></td></tr>
+<tr><td><code>blocked_countries</code></td><td>ISO 3166-1 alpha-2 codes. The viewer's country is read from the header named by <code>country_header</code> (for example <code>CF-IPCountry</code> on Cloudflare). If the header is missing or empty the request is allowed.</td><td><code>geo_blocked</code></td></tr>
+</table>
+
+<h2 id="config">Server configuration</h2>
+<p><code>opendrm.json</code>, loaded by every CLI command with <code>-config</code> (default <code>opendrm.json</code>). Defaults: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/config/config.go#L48-L73">internal/config/config.go:48-73</a>. The shipped example (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/opendrm.example.json#L1-L22">opendrm.example.json:1-24</a>):</p>
+<pre><code class="lang-json">{
+  "listen": ":8080",
+  "data_dir": "data",
+  "token_secret_env": "OPENDRM_TOKEN_SECRET",
+  "country_header": "CF-IPCountry",
+  "allowed_origins": ["https://app.example.com"],
+  "stream_lease_seconds": 600,
+  "policies": [
+    {
+      "name": "paid-members",
+      "require_claims": { "plan": "paid" },
+      "max_token_age": 120,
+      "max_streams": 2,
+      "blocked_countries": []
+    },
+    {
+      "name": "registered-viewers",
+      "max_token_age": 120,
+      "max_streams": 3
+    }
+  ]
+}</code></pre>
+<table>
+<tr><th>Field</th><th>Default</th><th>Meaning</th></tr>
+<tr><td><code>listen</code></td><td><code>:8080</code></td><td>Address for the HTTP server (plain HTTP)</td></tr>
+<tr><td><code>data_dir</code></td><td><code>data</code>, relative to the config file</td><td>Where the master key and key file live</td></tr>
+<tr><td><code>master_key_file</code></td><td><code>&lt;data_dir&gt;/master.key</code></td><td>Hex-encoded 32-byte master key. Created with mode 0600 on first use if missing. Back it up.</td></tr>
+<tr><td><code>keys_file</code></td><td><code>&lt;data_dir&gt;/keys.json</code></td><td>Content keys, each wrapped with the master key (AES-256-GCM)</td></tr>
+<tr><td><code>token_secret_env</code></td><td><code>OPENDRM_TOKEN_SECRET</code></td><td>Name of the environment variable that holds the token secret (at least 32 characters). The secret is never stored in the config.</td></tr>
+<tr><td><code>token_leeway_seconds</code></td><td>5</td><td>Clock skew allowed on token times</td></tr>
+<tr><td><code>stream_lease_seconds</code></td><td>600</td><td>How long a stream keeps its slot without renewal</td></tr>
+<tr><td><code>country_header</code></td><td>none</td><td>Header set by your CDN or proxy with the viewer's country</td></tr>
+<tr><td><code>allowed_origins</code></td><td>none</td><td>Origins allowed to call the API from a browser</td></tr>
+</table>
+<p>At least one policy is required, and policy limits cannot be negative (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/config/config.go#L75-L93">internal/config/config.go:75-93</a>).</p>
+
+<h2 id="cli">CLI</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>opendrm serve</code></td><td>Runs the license server</td></tr>
+<tr><td><code>opendrm keys create -title T -track X -policy P [-hardware]</code></td><td>Generates a random content key and prints its KID</td></tr>
+<tr><td><code>opendrm keys list</code></td><td>Lists key metadata (never the keys)</td></tr>
+<tr><td><code>opendrm token -user U -title T [-device D] [-ttl 1m] [-claim name=value]</code></td><td>Mints a test token</td></tr>
+<tr><td><code>opendrm version</code></td><td>Prints the version</td></tr>
+</table>
+<p>Source: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L61-L73">cmd/opendrm/main.go:61-73</a>, flags in <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L147-L243">cmd/opendrm/main.go:147-243</a>.</p>
+

@@ -1,0 +1,45 @@
+---
+title: Limitations
+description: What openDRM does not support yet: DRM systems, packaging, console, SDKs, deployment tooling and operational limits.
+section: docs
+---
+
+<h1>Limitations</h1>
+<p class="lede">openDRM is phase 1 software at version 0.1.0-dev. This page says what it is not, so you can decide whether it fits. Statements are checked against commit <a href="https://github.com/opendrm-org/opendrm/tree/72372550da8586a8714e66224ea534d43eddb4a2">7237255</a> of the server.</p>
+
+<h2 id="security">What this protects, and what it does not</h2>
+<ul>
+<li>ClearKey and HLS AES-128 are software-only schemes. The player receives the content key in a form the viewer's device can read (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L222-L224">internal/license/license.go:222-224</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L246">internal/license/license.go:246</a>). openDRM decides who is given a key; it cannot stop a determined viewer from copying a key they were given.</li>
+<li>Keys flagged <code>-hardware</code> are held back from both supported systems. Because no hardware-backed system exists yet, such keys are not released to anyone today (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L140-L152">internal/license/license.go:140-152</a>).</li>
+<li>The server speaks plain HTTP (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L118-L130">cmd/opendrm/main.go:118-130</a>). Put a TLS-terminating proxy or CDN in front of it; keys and tokens must not cross the network unencrypted.</li>
+<li>Country blocking relies on a header your proxy sets. A request without it is treated as country unknown and allowed (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/policy/policy.go#L77-L78">internal/policy/policy.go:77-78</a>).</li>
+</ul>
+
+<h2 id="not-yet">Not yet supported</h2>
+<table>
+<tr><th>Area</th><th>Status</th><th>Basis</th></tr>
+<tr><td>Widevine</td><td>Not implemented. Planned after Google's credentials arrive.</td><td>Only two license routes exist (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L44-L45">internal/license/license.go:44-45</a>). Roadmap: <a href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/docs/architecture.md">docs/architecture.md</a>, "DRM backends".</td></tr>
+<tr><td>FairPlay</td><td>Not implemented. Planned after Apple's credentials arrive.</td><td>Same</td></tr>
+<tr><td>PlayReady</td><td>Not implemented and not listed on the architecture roadmap.</td><td>Same</td></tr>
+<tr><td>Packaging and encryption of video (CMAF, HLS, DASH), SPEKE endpoint</td><td>Not implemented. Planned as phase 2.</td><td>architecture.md, "Phases". No packager code in the repository.</td></tr>
+<tr><td>Importing or exporting content keys</td><td>Not available. <code>keys create</code> generates the key and prints only its ID, and <code>keys list</code> never prints keys. Encrypting your own content with a key held by openDRM needs the planned packager or your own code against the key store.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L147-L197">cmd/opendrm/main.go:147-197</a></td></tr>
+<tr><td>Web console</td><td>Not built. The <code>web/</code> directory does not exist yet.</td><td>Product README, "Layout"</td></tr>
+<tr><td>Admin API</td><td>Not built. The server exposes only the two license routes and <code>/healthz</code>.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L41-L50">internal/license/license.go:41-50</a></td></tr>
+<tr><td>Device revocation</td><td>The check exists, but nothing can revoke a device: no route or command calls the revoke functions, and the list is kept in memory only.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/session/session.go#L75-L80">internal/session/session.go:75-80</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L120-L127">internal/license/license.go:120-127</a></td></tr>
+<tr><td>Persistent license log</td><td>Not built. License decisions are logged as JSON lines to standard output.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L249-L266">internal/license/license.go:249-266</a></td></tr>
+<tr><td>Running several server instances</td><td>Stream limits are tracked in memory per process, so each instance counts on its own. Revocations are the same. A shared backend is a stated future option.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/session/session.go#L15-L17">internal/session/session.go:15-17</a></td></tr>
+<tr><td>Key storage</td><td>One JSON file with keys wrapped by a local master key file. KMS or Vault master keys are not implemented.</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/store.go#L84-L86">internal/keystore/store.go:84-86</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/master.go#L19-L21">internal/keystore/master.go:19-21</a></td></tr>
+<tr><td>SDKs</td><td>Only the Python token helper exists. It is not on PyPI. The JavaScript, Go, Android, iOS and Flutter repositories are empty, and <code>@opendrm/node</code> is not on npm.</td><td>Checked 14 Dec 2026: repository trees empty; registry lookups return 404.</td></tr>
+<tr><td>Players</td><td>No player SDKs. Any player that can send an <code>Authorization</code> header (or a query-string token for HLS keys) to the endpoints above can use them. Browser and device coverage has not been tested by this site.</td><td></td></tr>
+<tr><td>Deployment tooling</td><td>No Dockerfile, release binaries, Helm chart, Terraform provider, Homebrew tap or GitHub Action. Those repositories are empty, and the server repository has no tags or releases.</td><td>Checked 14 Dec 2026.</td></tr>
+<tr><td>Offline licenses, forensic watermarking, leak tracing</td><td>Not built (listed as phase 5 on the roadmap).</td><td>architecture.md, "Phases"</td></tr>
+<tr><td>Hosted service</td><td>No hosted openDRM service is documented or offered on this site.</td><td></td></tr>
+</table>
+
+<h2 id="terms">Licensing, support and guarantees</h2>
+<ul>
+<li>The server is under the Business Source License 1.1. The repository's <a href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/LICENSING.md">LICENSING.md</a> is marked as a draft that a lawyer has not reviewed. Treat its plain-language summary as provisional and read <a href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/LICENSE">LICENSE</a>.</li>
+<li>This site makes no availability, uptime or support commitments, and lists no prices.</li>
+<li>No customers or deployments are claimed.</li>
+</ul>
+
