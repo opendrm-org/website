@@ -1,0 +1,49 @@
+---
+title: openDRM
+description: openDRM is a self-hosted DRM license server, key store and policy engine. Phase 1 serves ClearKey licenses and HLS AES-128 keys.
+section: home
+---
+
+<h1>Self-hosted DRM license server</h1>
+<p class="lede">openDRM is a license server, key store and policy engine for video that you run on your own servers. Today it hands out ClearKey licenses and HLS AES-128 keys to players that present a playback token your backend signed.</p>
+<p><a class="cta" href="/docs/quickstart/">Get started</a><a class="cta alt" href="/docs/">Read the docs</a><a class="cta alt" href="https://github.com/opendrm-org/opendrm">Source on GitHub</a></p>
+
+<div class="warn"><strong>Early software.</strong> This is phase 1 (version 0.1.0-dev). It is access control with software protection, not hardware-backed DRM. Widevine and FairPlay are not built yet. See <a href="/docs/limitations/">Limitations</a>.</div>
+
+<h2 id="built">What is built today</h2>
+<ul>
+<li><strong>ClearKey licenses</strong> over <code>POST /v1/license/clearkey</code>, the W3C EME ClearKey exchange. <a href="/docs/clearkey-license-api/">API reference</a></li>
+<li><strong>HLS AES-128 keys</strong> over <code>GET /v1/hls-key/{kid}</code>, returning the raw 16-byte key for an <code>EXT-X-KEY</code> URI. <a href="/docs/hls-key-api/">API reference</a></li>
+<li><strong>Playback tokens:</strong> HS256 JWTs that your backend signs with a secret shared with openDRM. A <a href="https://github.com/opendrm-org/opendrm-python">Python helper</a> signs them. <a href="/docs/tokens-and-policies/">Details</a></li>
+<li><strong>Policies</strong> attached to each key: required token claims, maximum token age, streams at once per account, blocked countries.</li>
+<li><strong>Hardware-only keys</strong> (flagged with <code>-hardware</code>) are never released over ClearKey or HLS AES-128.</li>
+<li><strong>Keys wrapped at rest</strong> with a master key (AES-256-GCM) in a local key file.</li>
+<li><strong>A CLI</strong> to run the server, create keys, list keys and mint test tokens.</li>
+</ul>
+
+<h2 id="not-yet">What is not built yet</h2>
+<div class="cols">
+<ul>
+<li>Widevine, FairPlay and PlayReady</li>
+<li>A packager or SPEKE endpoint</li>
+<li>A console or admin API</li>
+<li>Published SDKs other than the Python token helper (which is not on PyPI)</li>
+</ul>
+<ul>
+<li>Docker image, Helm chart, Terraform provider, Homebrew tap</li>
+<li>TLS in the binary (run it behind a proxy)</li>
+<li>Shared stream tracking across several instances</li>
+<li>Releases: there are no tagged releases yet</li>
+</ul>
+</div>
+<p>The full list, with the source behind each statement, is on the <a href="/docs/limitations/">Limitations</a> page.</p>
+
+<h2 id="license">License</h2>
+<p>The server is source-available under the Business Source License 1.1. Its Additional Use Grant allows production use by a single organization (one legal entity and the affiliates it controls) to protect, license and deliver video it owns or is licensed to distribute, provided you do <strong>not</strong>:</p>
+<ul>
+<li>host, operate or manage it on behalf of any third party;</li>
+<li>serve more than one tenant from a single deployment; or</li>
+<li>offer it, or a product or service whose value derives substantially from it, to third parties as a hosted, managed, embedded or white-labelled service.</li>
+</ul>
+<p>A contractor or agency may run it for a client only in infrastructure the client controls, serving only that client. Anything beyond the grant needs a commercial license from the licensor. Each version changes to Apache-2.0 four years after it is first publicly released. This is a summary: the <a href="https://github.com/opendrm-org/opendrm/blob/main/LICENSE">LICENSE</a> file is the binding text, and the repository notes that the licensing terms are still pending legal review. The Python token helper is Apache-2.0.</p>
+

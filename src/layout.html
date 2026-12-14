@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{canonical}}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/">openDRM</a>
+    <nav aria-label="Main">
+      <a href="/docs/"{{docsActive}}>Docs</a>
+      <a href="/docs/quickstart/">Quickstart</a>
+      <a href="/docs/limitations/">Limitations</a>
+      <a href="https://github.com/opendrm-org/opendrm">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap {{layoutClass}}">
+{{nav}}
+<main id="main">
+{{body}}
+</main>
+</div>
+<footer class="foot">
+  <div class="wrap">
+    <p>openDRM is early software: phase 1, version 0.1.0-dev. This site describes only what the code does today. It sets no cookies and loads no scripts, fonts or analytics.</p>
+    <p><a href="https://github.com/opendrm-org/opendrm">Source</a> · <a href="https://github.com/opendrm-org/opendrm/blob/main/LICENSE">License</a> · <a href="https://github.com/opendrm-org/website">This site's source</a></p>
+  </div>
+</footer>
+</body>
+</html>

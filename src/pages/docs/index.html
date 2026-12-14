@@ -1,0 +1,30 @@
+---
+title: Documentation
+description: Documentation for openDRM phase 1: ClearKey and HLS AES-128 license endpoints, tokens, policies and limitations.
+section: docs
+---
+
+<h1>openDRM documentation</h1>
+<p class="lede">These docs cover what the code does at commit <a href="https://github.com/opendrm-org/opendrm/tree/72372550da8586a8714e66224ea534d43eddb4a2">7237255</a> of opendrm-org/opendrm (phase 1, version 0.1.0-dev). Where a statement comes from the source, the page links to the file and line.</p>
+<ul>
+<li><a href="/docs/quickstart/">Quickstart</a>: build the server, create a key, mint a token and request a license.</li>
+<li><a href="/docs/clearkey-license-api/">ClearKey license API</a>: <code>POST /v1/license/clearkey</code>.</li>
+<li><a href="/docs/hls-key-api/">HLS key API</a>: <code>GET /v1/hls-key/{kid}</code>.</li>
+<li><a href="/docs/tokens-and-policies/">Tokens and policies</a>: the playback token format, policy fields and server configuration.</li>
+<li><a href="/docs/limitations/">Limitations</a>: what is not supported yet.</li>
+</ul>
+<h2 id="how-it-works">How a request is handled</h2>
+<p>Both endpoints run the same checks, in this order, and stop at the first failure (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L67-L166">internal/license/license.go:67-166</a>):</p>
+<ol>
+<li>Token signature and expiry (<code>invalid_token</code>, <code>token_expired</code>)</li>
+<li>The requested key exists (<code>unknown_key</code>) and belongs to the token's title (<code>not_entitled</code>)</li>
+<li>Token age against the key's policy (<code>token_expired</code>)</li>
+<li>Required claims (<code>not_entitled</code>)</li>
+<li>Device not revoked (<code>device_revoked</code>)</li>
+<li>Country not blocked (<code>geo_blocked</code>)</li>
+<li>Security level: hardware-only keys are withheld (<code>security_level</code>)</li>
+<li>Streams at once (<code>concurrency</code>). This is last because a granted request takes a stream slot.</li>
+</ol>
+<p>Only the last step changes state, so a request denied earlier never uses up a stream.</p>
+<div class="note">Content keys here are delivered to the player in a form the viewer's device can read. ClearKey and HLS AES-128 control <em>who</em> gets a key; they do not protect the key from the device that receives it.</div>
+
