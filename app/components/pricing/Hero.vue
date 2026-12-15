@@ -1,10 +1,10 @@
 <template>
   <section class="pricing-hero section">
     <p class="eyebrow">Pricing</p>
-    <h1 class="headline">Flat prices. No meter on your viewers.</h1>
+    <h1 class="headline">Free to self-host. No meter on your viewers.</h1>
     <p class="lead">
-      Self-host it free, let us run it on openDRM Cloud, or license Enterprise. None of them charge per license, per
-      play or per device.
+      openDRM is free in production for a single organization under the Business Source License 1.1. Use beyond that
+      grant needs a commercial license. Self-hosting carries no per-license, per-play or per-device fees.
     </p>
   </section>
 </template>

@@ -1,74 +1,44 @@
 <script setup lang="ts">
-// TODO: not in design: no trial-signup or contact destination exists yet, so those buttons point at '#'.
-const TRIAL_URL = '#'
-const CONTACT_URL = '#'
-
+// The two ways to use openDRM under its LICENSE (BSL 1.1). The LICENSE file is binding; this is a summary.
 const plans = [
   {
     tier: 'SELF-HOSTED',
     price: 'Free',
     per: null,
-    desc: 'For one organization, on your own servers. BSL 1.1.',
+    desc: 'Production use by a single organization (one legal entity and the affiliates it controls). BSL 1.1 Additional Use Grant.',
     features: [
-      'Every DRM system, packaging and policies',
-      'Console with 2FA and passkeys',
-      '30-day audit log',
-      'Community support on GitHub',
+      'For video your organization owns or is licensed to distribute',
+      'You do not host, operate or manage it for any third party',
+      'You serve one tenant per deployment',
+      'You do not offer it, or a product whose value derives substantially from it, as a hosted, managed, embedded or white-labelled service',
+      "A contractor may run it for a client, in the client's own infrastructure, serving only that client",
+      'Each version becomes Apache-2.0 four years after its first public release',
     ],
-    cta: 'Deploy in 5 minutes',
+    cta: 'How to self-host',
     to: '/self-hosting',
-    featured: false,
-  },
-  {
-    tier: 'CLOUD · STARTER',
-    price: '$99',
-    per: ' /month',
-    desc: 'We run it for you. One production instance.',
-    features: [
-      'Everything in Self-hosted',
-      'Up to 2,000 streams at once',
-      '3 team members, 1 region',
-      'Daily backups, 99.9% uptime',
-    ],
-    cta: 'Start a 14-day trial',
-    to: TRIAL_URL,
-    featured: false,
-  },
-  {
-    tier: 'CLOUD · GROWTH',
-    price: '$399',
-    per: ' /month',
-    desc: 'Production and staging, with SSO for your team.',
-    features: [
-      'Everything in Starter',
-      'Up to 20,000 streams at once',
-      '10 team members, SSO, 1-year audit log',
-      '99.95% uptime, reply in 1 business day',
-    ],
-    cta: 'Start a 14-day trial',
-    to: TRIAL_URL,
     featured: true,
   },
   {
-    tier: 'ENTERPRISE',
-    price: 'Annual',
+    tier: 'COMMERCIAL LICENSE',
+    price: 'By agreement',
     per: null,
-    desc: 'Self-hosted or a dedicated cloud, for platforms and studios.',
+    desc: 'From the Licensor, Shipscale Software Solutions Private Limited.',
     features: [
-      'Everything in Growth',
-      'Multiple tenants and environments',
-      'Custom roles, SCIM, SIEM export',
-      'SLA, named engineer, early security notices',
+      'Needed for any production use beyond the grant',
+      'For example: hosting or operating openDRM for third parties',
+      'Serving more than one tenant from one deployment',
+      'Offering it as a hosted or managed service',
+      'No published terms or contact address yet',
     ],
-    cta: 'Talk to us',
-    to: CONTACT_URL,
+    cta: 'Ask on GitHub issues',
+    to: GITHUB_ISSUES,
     featured: false,
   },
 ]
 </script>
 
 <template>
-  <section class="pricing-plans section" aria-label="Plans">
+  <section class="pricing-plans section" aria-label="License options">
     <ul class="plan-list">
       <li v-for="plan in plans" :key="plan.tier" class="plan" :class="{ featured: plan.featured }">
         <div class="plan-head">
@@ -132,7 +102,7 @@ const plans = [
 
 .price {
   flex-shrink: 0;
-  height: 48px;
+  min-height: 48px;
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: 48px;
@@ -174,7 +144,7 @@ const plans = [
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  height: 48px;
+  min-height: 48px;
   border: 2px solid var(--color-ink);
   border-radius: 2px;
   color: var(--color-ink);

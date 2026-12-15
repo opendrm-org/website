@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Pricing' })
+useHead({ title: 'Pricing & license' })
 </script>
 
 <template>
@@ -7,7 +7,6 @@ useHead({ title: 'Pricing' })
     <PricingHero />
     <PricingPlans />
     <PricingEveryPlan />
-    <!-- TODO: not in design: no trial-signup or contact destination exists yet. -->
-    <FinalCta title="Start free. Pay when we run it." primary-label="Start a 14-day trial" primary-to="#" secondary-to="#" />
+    <FinalCta />
   </div>
 </template>
