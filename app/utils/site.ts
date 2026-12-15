@@ -1,8 +1,16 @@
-// External destinations used across the site.
+// External destinations used across the site. Every URL here was checked to resolve (15 Dec 2026).
 export const GITHUB_ORG = 'https://github.com/opendrm-org'
 export const GITHUB_REPO = 'https://github.com/opendrm-org/opendrm'
+export const GITHUB_ISSUES = `${GITHUB_REPO}/issues`
+export const LICENSE_URL = `${GITHUB_REPO}/blob/main/LICENSE`
+export const ARCHITECTURE_URL = `${GITHUB_REPO}/blob/main/docs/architecture.md`
+export const CREDENTIALS_GUIDE_URL = `${GITHUB_REPO}/blob/main/docs/getting-drm-credentials.md`
+export const SECURITY_REPORT_URL = `${GITHUB_REPO}/security/advisories/new`
+export const PYTHON_HELPER_URL = 'https://github.com/opendrm-org/opendrm-python'
 export const DOCS_URL = 'https://docs.open-drm.com'
-export const DOCKER_IMAGE = 'ghcr.io/opendrm-org/opendrm'
+
+/** Current server version (cmd/opendrm/main.go). There are no tagged releases yet. */
+export const VERSION = '0.1.0-dev'
 
 export interface NavItem {
   label: string
@@ -17,16 +25,7 @@ export const mainNav: NavItem[] = [
   { label: 'Pricing', to: '/pricing' },
   { label: 'Docs', to: DOCS_URL },
   { label: 'Blog', to: '/blog' },
-  { label: 'Customers', to: '/customers' },
-]
-
-export const proNav: NavItem[] = [
-  { label: 'Pipeline', to: '/pro#pipeline' },
-  { label: 'Modules', to: '/pro#modules' },
-  { label: 'openDRM core', to: '/' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Docs', to: DOCS_URL },
-  { label: 'Customers', to: '/customers' },
+  { label: 'Roadmap', to: '/roadmap' },
 ]
 
 export const footerColumns: { title: string; links: NavItem[] }[] = [
@@ -36,7 +35,7 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
       { label: 'Features', to: '/product' },
       { label: 'How it works', to: '/#how-it-works' },
       { label: 'DRM support', to: '/drm-support' },
-      { label: 'Platforms', to: '/drm-support#platforms' },
+      { label: 'Players', to: '/drm-support#platforms' },
       { label: 'Security', to: '/security' },
       { label: 'Roadmap', to: '/roadmap' },
     ],
@@ -55,19 +54,18 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
     title: 'Community',
     links: [
       { label: 'GitHub', to: GITHUB_ORG },
-      { label: 'Discord', to: '/faq#community' },
-      { label: 'Contributing', to: `${GITHUB_REPO}/blob/main/CONTRIBUTING.md` },
-      { label: 'Changelog', to: '/roadmap#changelog' },
+      { label: 'Issues', to: GITHUB_ISSUES },
+      { label: 'Python helper', to: PYTHON_HELPER_URL },
+      { label: 'Releases', to: '/roadmap#changelog' },
       { label: 'Blog', to: '/blog' },
     ],
   },
   {
-    title: 'Company',
+    title: 'Project',
     links: [
-      { label: 'About', to: '/customers' },
-      { label: 'Support plans', to: '/pricing' },
       { label: 'FAQ', to: '/faq' },
-      { label: 'Privacy', to: '/security' },
+      { label: 'Pricing & license', to: '/pricing' },
+      { label: 'LICENSE (BSL 1.1)', to: LICENSE_URL },
       { label: 'Security disclosure', to: '/security#disclosure' },
     ],
   },
