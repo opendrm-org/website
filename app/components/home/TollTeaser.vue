@@ -57,7 +57,10 @@ const yearly = computed(() => yearlyToll(requests.value, Number.parseFloat(rate.
       <div class="result ours">
         <span class="result-label">With openDRM, per license</span>
         <span class="result-value">$0</span>
-        <span class="result-note">You pay for your own server, from about $20 a month.</span>
+        <span class="result-note">
+          You pay for the server you run it on. Today that buys software protection only (ClearKey and HLS AES-128),
+          so it replaces a vendor only where that is enough. Widevine and FairPlay are planned for phase 3.
+        </span>
       </div>
     </div>
   </section>
