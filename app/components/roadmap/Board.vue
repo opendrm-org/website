@@ -1,51 +1,67 @@
 <script setup lang="ts">
-type Stage = 'shipped' | 'building' | 'next' | 'exploring'
+// The five phases from docs/architecture.md in the product repo. Only phase 1 is built; it is unreleased.
+type Stage = 'built' | 'planned'
 
 interface Card {
   version?: string
   title: string
-  /** The current release: 2px ink border and ink version label. */
+  /** The current development version: 2px ink border and ink version label. */
   latest?: boolean
 }
 
-const columns: { stage: Stage; title: string; cards: Card[] }[] = [
+const columns: { phase: number; stage: Stage; title: string; cards: Card[] }[] = [
   {
-    stage: 'shipped',
-    title: 'Shipped',
+    phase: 1,
+    stage: 'built',
+    title: 'Phase 1 · built',
     cards: [
-      { version: 'v0.1', title: 'ClearKey, HLS-AES, tokens, policies, sessions' },
-      { version: 'v0.2', title: 'Widevine and FairPlay, console, packager' },
-      { version: 'v0.3 · latest', title: 'PlayReady, KMS integrations, SPEKE v2', latest: true },
+      { version: `${VERSION} · unreleased`, title: 'License server: ClearKey licenses and HLS AES-128 keys', latest: true },
+      { title: 'Key store, keys wrapped by a local master key' },
+      { title: 'Playback tokens, policies, stream limits' },
+      { title: 'CLI and Python token helper' },
     ],
   },
   {
-    stage: 'building',
-    title: 'Building now',
+    phase: 2,
+    stage: 'planned',
+    title: 'Phase 2 · planned',
     cards: [
-      { version: 'v0.4', title: 'Forensic watermarking' },
-      { version: 'v0.4', title: 'Smart TV samples: Tizen, webOS' },
-      { version: 'v0.4', title: 'Offline downloads with expiry' },
+      { title: 'Packaging: opendrm package (CMAF cbcs, HLS and DASH)' },
+      { title: 'SPEKE v2 endpoint for AWS MediaConvert' },
     ],
   },
   {
-    stage: 'next',
-    title: 'Next',
+    phase: 3,
+    stage: 'planned',
+    title: 'Phase 3 · planned',
     cards: [
-      { version: 'v0.5', title: 'Live streams with key rotation' },
-      { version: 'v0.5', title: 'Multi-tenant mode for agencies' },
+      { title: 'Widevine backend, once Google issues credentials' },
+      { title: 'FairPlay backend, once Apple issues credentials' },
     ],
   },
   {
-    stage: 'exploring',
-    title: 'Exploring',
-    cards: [{ title: 'Terraform provider' }, { title: 'Edge license worker' }],
+    phase: 4,
+    stage: 'planned',
+    title: 'Phase 4 · planned',
+    cards: [
+      { title: 'Console (Vue)' },
+      { title: 'Persistent license log' },
+      { title: 'Admin API' },
+      { title: 'CDN URL signing' },
+    ],
+  },
+  {
+    phase: 5,
+    stage: 'planned',
+    title: 'Phase 5 · planned',
+    cards: [{ title: 'Offline licenses' }, { title: 'Forensic watermarking' }, { title: 'Leak tracing' }],
   },
 ]
 </script>
 
 <template>
-  <section class="roadmap-board section" aria-label="Roadmap board">
-    <div v-for="col in columns" :key="col.stage" class="column">
+  <section class="roadmap-board section" aria-label="Roadmap phases">
+    <div v-for="col in columns" :key="col.phase" class="column">
       <div class="column-head">
         <h2 class="column-title">{{ col.title }}</h2>
         <span class="dot" :class="col.stage" aria-hidden="true" />
@@ -55,7 +71,7 @@ const columns: { stage: Stage; title: string; cards: Card[] }[] = [
           v-for="card in col.cards"
           :key="card.title"
           class="card"
-          :class="{ latest: card.latest, dashed: col.stage === 'exploring' }"
+          :class="{ latest: card.latest, dashed: col.stage === 'planned' }"
         >
           <span v-if="card.version" class="version">{{ card.version }}</span>
           <h3 class="card-title">{{ card.title }}</h3>
@@ -103,19 +119,11 @@ const columns: { stage: Stage; title: string; cards: Card[] }[] = [
   border-radius: 999px;
 }
 
-.dot.shipped {
+.dot.built {
   background: var(--color-granted);
 }
 
-.dot.building {
-  background: var(--color-signal);
-}
-
-.dot.next {
-  background: var(--color-ink-muted);
-}
-
-.dot.exploring {
+.dot.planned {
   border: 2px solid var(--color-ink-muted);
 }
 

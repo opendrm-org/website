@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Roadmap & changelog' })
+useHead({ title: 'Roadmap & releases' })
 </script>
 
 <template>

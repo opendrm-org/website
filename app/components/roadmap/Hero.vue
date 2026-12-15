@@ -1,14 +1,14 @@
 <script setup lang="ts">
-const discussionsUrl = `${GITHUB_REPO}/discussions`
+const issuesUrl = GITHUB_ISSUES
 </script>
 
 <template>
   <section class="roadmap-hero section">
     <div class="heading">
       <p class="eyebrow">Roadmap</p>
-      <h1 class="title">What's shipped. What's next.</h1>
+      <h1 class="title">What's built. What's planned.</h1>
     </div>
-    <a :href="discussionsUrl" class="vote" target="_blank" rel="noopener">Vote on GitHub Discussions →</a>
+    <a :href="issuesUrl" class="vote" target="_blank" rel="noopener">Suggest a feature on GitHub issues →</a>
   </section>
 </template>
 
