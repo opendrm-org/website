@@ -10,10 +10,10 @@ withDefaults(
   }>(),
   {
     title: 'Raise the gate.',
-    primaryLabel: 'Deploy in 5 minutes',
+    primaryLabel: 'Run it yourself',
     primaryTo: '/self-hosting',
-    secondaryLabel: 'Talk to us',
-    secondaryTo: '/pricing',
+    secondaryLabel: 'Source on GitHub',
+    secondaryTo: GITHUB_REPO,
   },
 )
 </script>
