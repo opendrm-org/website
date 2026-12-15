@@ -1,30 +1,31 @@
 <script setup lang="ts">
-// null = not supported on that device ("—").
-const rows: { device: string; widevine: string | null; fairplay: string | null; playready: string | null }[] = [
-  { device: 'Chrome, Firefox', widevine: 'Software (L3)', fairplay: null, playready: null },
-  { device: 'Edge on Windows', widevine: 'Software (L3)', fairplay: null, playready: 'Hardware · 4K' },
-  { device: 'Safari, iPhone, iPad, Apple TV', widevine: null, fairplay: 'Hardware', playready: null },
-  { device: 'Android phones, Android TV', widevine: 'Hardware (L1) on most', fairplay: null, playready: null },
-  { device: 'Smart TVs · Samsung, LG, Roku', widevine: 'Most models', fairplay: null, playready: 'Most models' },
-  { device: 'Xbox', widevine: null, fairplay: null, playready: 'Hardware' },
+// Coverage as listed in the product README (not independently tested).
+// null = not used on that device ("—"). The hardware column is not built yet.
+const rows: { device: string; clearkey: string | null; hls: string | null }[] = [
+  { device: 'Chrome, Firefox, Edge', clearkey: 'Software', hls: null },
+  { device: 'Android', clearkey: 'Software', hls: null },
+  { device: 'Safari, iOS', clearkey: null, hls: 'Software' },
 ]
-const systems = ['widevine', 'fairplay', 'playready'] as const
+const systems = ['clearkey', 'hls'] as const
 </script>
 
 <template>
   <section class="coverage section">
     <div class="intro">
-      <h2 class="h-section title">Every screen your viewers own.</h2>
-      <p class="aside">One encrypted copy. openDRM answers in whichever DRM the device speaks.</p>
+      <h2 class="h-section title">Where it plays today.</h2>
+      <p class="aside">
+        Software protection only: the device receives a key it can read. Coverage as listed in the product README, not
+        independently tested.
+      </p>
     </div>
     <div class="table-wrap">
       <table class="matrix">
         <thead>
           <tr>
             <th scope="col" class="device-col">Device</th>
-            <th scope="col">Widevine · Google</th>
-            <th scope="col">FairPlay · Apple</th>
-            <th scope="col">PlayReady · Microsoft</th>
+            <th scope="col">ClearKey · W3C EME</th>
+            <th scope="col">HLS AES-128</th>
+            <th scope="col">Widevine / FairPlay</th>
           </tr>
         </thead>
         <tbody>
@@ -33,6 +34,7 @@ const systems = ['widevine', 'fairplay', 'playready'] as const
             <td v-for="s in systems" :key="s" :class="row[s] ? 'yes' : 'no'">
               {{ row[s] ? `✔ ${row[s]}` : '—' }}
             </td>
+            <td class="no">Planned · phase 3</td>
           </tr>
         </tbody>
       </table>
