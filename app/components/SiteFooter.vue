@@ -18,7 +18,7 @@
     </div>
     <div class="bottom">
       <p>© 2026 Shipscale Software Solutions Private Limited · BSL 1.1</p>
-      <p>Widevine, FairPlay and PlayReady are trademarks of Google, Apple and Microsoft.</p>
+      <p>Widevine is a trademark of Google. FairPlay is a trademark of Apple.</p>
     </div>
   </footer>
 </template>
