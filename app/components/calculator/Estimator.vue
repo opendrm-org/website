@@ -187,7 +187,11 @@ function share() {
       <div class="result kept">
         <span class="result-label">You keep, per year</span>
         <span class="result-value big">{{ formatUsd(kept) }}</span>
-        <span class="kept-note">{{ percentLess }}% less. And it doesn't grow with your audience.</span>
+        <span class="kept-note">{{ percentLess }}% less. And no license fees that grow with your audience.</span>
+        <span class="kept-caveat">
+          Today openDRM gives software protection only (ClearKey and HLS AES-128), so it can replace a vendor only where
+          that is acceptable for your content. Widevine and FairPlay are planned · phase 3.
+        </span>
       </div>
     </div>
   </section>
@@ -196,8 +200,9 @@ function share() {
 
   <section class="calc-fine section">
     <p class="fine-text">
-      Not included on either side: Apple Developer Program membership, a PlayReady license from Microsoft if you need
-      PlayReady, and your CDN bill, which you pay either way.
+      Not included above: your CDN bill, which you pay either way, and, once FairPlay support arrives
+      (planned · phase 3), Apple Developer Program membership at US$99 a year. Google charges no fee for Widevine
+      credentials.
     </p>
     <button type="button" class="share" @click="share">Share this estimate</button>
     <!-- Screen-reader confirmation only; the design has no visible "copied" state. -->
@@ -420,6 +425,12 @@ function share() {
 
 .kept-note {
   font-size: 14px;
+  line-height: 18px;
+}
+
+.kept-caveat {
+  margin-top: 6px;
+  font-size: 13px;
   line-height: 18px;
 }
 

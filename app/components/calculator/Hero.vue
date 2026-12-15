@@ -2,7 +2,7 @@
   <section class="calc-hero section">
     <p class="eyebrow">Cost calculator</p>
     <h1 class="headline">How much is the toll costing you?</h1>
-    <p class="lead">Use the numbers from your own invoice and your own cloud bill. We never guess what a vendor charges.</p>
+    <p class="lead">Enter the numbers from your own invoice and your own server bill. The defaults are examples, not any vendor's price.</p>
   </section>
 </template>
 
