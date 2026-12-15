@@ -7,7 +7,7 @@ export const ARCHITECTURE_URL = `${GITHUB_REPO}/blob/main/docs/architecture.md`
 export const CREDENTIALS_GUIDE_URL = `${GITHUB_REPO}/blob/main/docs/getting-drm-credentials.md`
 export const SECURITY_REPORT_URL = `${GITHUB_REPO}/security/advisories/new`
 export const PYTHON_HELPER_URL = 'https://github.com/opendrm-org/opendrm-python'
-export const DOCS_URL = 'https://docs.open-drm.com'
+export const DOCS_URL = '/docs'
 
 /** Current server version (cmd/opendrm/main.go). There are no tagged releases yet. */
 export const VERSION = '0.1.0-dev'
