@@ -1,43 +1,40 @@
 <script setup lang="ts">
+// GitHub issues are the only public channel the project has today.
 interface Channel {
   title: string
   body: string
   link: string
   to: string
-  external?: boolean
   variant: 'featured' | 'plain' | 'dark'
 }
 
 const channels: Channel[] = [
   {
-    title: 'GitHub Discussions',
-    body: 'Questions, ideas and show-and-tell. Searchable forever.',
-    link: 'Open discussions →',
-    to: `${GITHUB_REPO}/discussions`,
-    external: true,
+    title: 'GitHub issues',
+    body: 'Questions, bugs and ideas, in public on the openDRM repository.',
+    link: 'Open an issue →',
+    to: GITHUB_ISSUES,
     variant: 'featured',
   },
   {
-    title: 'Discord',
-    body: 'Chat with other operators and the maintainers.',
-    link: 'Join the server →',
-    // TODO: not in design (no Discord invite URL exists yet)
-    to: '#',
+    title: 'Read the source',
+    body: 'The README walks through building it and requesting a first license. docs/architecture.md explains the rest.',
+    link: 'View on GitHub →',
+    to: GITHUB_REPO,
     variant: 'plain',
   },
   {
-    title: 'Contribute',
-    body: 'Good first issues are labelled. Docs fixes are welcome too.',
-    link: 'Contributing guide →',
-    to: `${GITHUB_REPO}/blob/main/CONTRIBUTING.md`,
-    external: true,
+    title: 'DRM credentials',
+    body: 'How to apply to Google for Widevine and to Apple for FairPlay, ahead of phase 3.',
+    link: 'Credentials guide →',
+    to: CREDENTIALS_GUIDE_URL,
     variant: 'plain',
   },
   {
-    title: 'Paid support',
-    body: 'Setup help, credential applications and an SLA from the maintainers.',
-    link: 'See support plans →',
-    to: '/pricing',
+    title: 'Found a vulnerability?',
+    body: 'Report it privately through GitHub, not in a public issue.',
+    link: 'Report privately →',
+    to: SECURITY_REPORT_URL,
     variant: 'dark',
   },
 ]
@@ -45,14 +42,12 @@ const channels: Channel[] = [
 
 <template>
   <section id="community" class="faq-community section">
-    <h2 class="title">Still stuck? Ask the community.</h2>
+    <h2 class="title">Still stuck? Open an issue.</h2>
     <ul class="cards">
       <li v-for="c in channels" :key="c.title" class="card" :class="c.variant">
         <h3 class="card-title">{{ c.title }}</h3>
         <p class="card-body">{{ c.body }}</p>
-        <a v-if="c.external" :href="c.to" class="card-link" target="_blank" rel="noopener">{{ c.link }}</a>
-        <a v-else-if="c.to === '#'" href="#" class="card-link">{{ c.link }}</a>
-        <NuxtLink v-else :to="c.to" class="card-link">{{ c.link }}</NuxtLink>
+        <a :href="c.to" class="card-link" target="_blank" rel="noopener">{{ c.link }}</a>
       </li>
     </ul>
   </section>
