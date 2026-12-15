@@ -1,24 +1,36 @@
 <script setup lang="ts">
 const features = [
-  { title: 'Multi-DRM license server', body: 'Widevine, FairPlay, PlayReady, ClearKey and HLS-AES from one endpoint.' },
   {
-    title: 'Your keys, your KMS',
-    body: 'Wrapped by AWS KMS, GCP KMS, Azure Key Vault, Vault or a local key. Export as CPIX any time.',
+    title: 'License server',
+    body: 'ClearKey licenses for Chrome, Firefox, Edge and Android. HLS AES-128 keys for Safari and iOS. Software protection: the device gets a key it can read.',
+  },
+  {
+    title: 'Your keys, on your server',
+    body: 'Each content key is wrapped with AES-256-GCM under a master key file that openDRM creates on first use. Back that file up.',
   },
   {
     title: 'Policies in plain words',
-    body: 'Plans, stream limits, devices, countries, HD only on hardware. Test any request before it happens.',
+    body: 'Required claims, token age, streams at once across devices, blocked countries. Hardware-only keys are withheld. Every denial is named.',
   },
-  { title: 'Packager built in', body: 'One CMAF cbcs copy for every device. Or let MediaConvert encrypt through SPEKE.' },
-  { title: 'Sessions and devices', body: 'See who is streaming now. Sign out a device or an account in one click.' },
-  { title: 'Forensic watermarking', body: 'Trace a leaked copy back to the account. Coming in v0.4.' },
+  {
+    title: 'Packager',
+    body: 'Planned · phase 2: CMAF cbcs output for HLS and DASH. Today openDRM does not encrypt video.',
+  },
+  {
+    title: 'Stream limits',
+    body: 'Each license request renews a stream lease, tracked in memory per process, so limits do not hold across several instances. There is no way to sign a device out.',
+  },
+  {
+    title: 'Forensic watermarking',
+    body: 'Planned · phase 5, with offline licenses and leak tracing. Not built yet.',
+  },
 ]
 </script>
 
 <template>
   <section class="features section">
     <div class="heading">
-      <p class="eyebrow">Everything a DRM vendor sells</p>
+      <p class="eyebrow">What phase 1 does, and what comes later</p>
       <h2 class="h-section">Without the invoice.</h2>
     </div>
     <ul class="grid">
