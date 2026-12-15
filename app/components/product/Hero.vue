@@ -1,9 +1,10 @@
 <template>
   <section class="product-hero section">
     <p class="eyebrow">Product</p>
-    <h1 class="headline">The whole DRM stack, in one binary you own.</h1>
+    <h1 class="headline">A DRM license server, in one binary you own.</h1>
     <p class="lead">
-      Packaging, keys, licenses, policy, sessions and logs. Each part works alone, so you can adopt one piece at a time.
+      A license server, key store, policy engine and stream limits, with every decision logged as a JSON line. Packaging is
+      planned for phase 2, Widevine and FairPlay for phase 3.
     </p>
   </section>
 </template>

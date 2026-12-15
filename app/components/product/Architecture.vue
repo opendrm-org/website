@@ -2,15 +2,24 @@
 // Boxes in the request path, left to right. `link` is the label on the connector that follows the box.
 const nodes = [
   { title: 'Your app backend', body: 'Knows who paid. Signs a playback token.', width: 220, link: 'token' },
-  { title: 'Player', body: 'Shaka, ExoPlayer, AVPlayer. Fetches video from your CDN.', width: 220, link: 'license request' },
+  {
+    title: 'Player',
+    body: 'Any ClearKey (EME) or HLS AES-128 player that sends the token. Fetches video from your CDN.',
+    width: 220,
+    link: 'license request',
+  },
   {
     title: 'openDRM',
-    body: 'token → plan → device → country → security level → streams',
+    body: 'token → key & title → token age → claims → device → country → security level → streams',
     width: 300,
     link: 'wrap / unwrap',
     core: true,
   },
-  { title: 'Your KMS', body: 'Content keys never leave unwrapped.', width: 200 },
+  {
+    title: 'Master key file',
+    body: 'data/master.key on your server. Content keys are stored wrapped under it.',
+    width: 200,
+  },
 ]
 </script>
 

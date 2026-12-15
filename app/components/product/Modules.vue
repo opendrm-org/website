@@ -1,42 +1,55 @@
 <script setup lang="ts">
-const modules: { label: string; title: string; body: string; endpoints?: string[]; reasons?: string[] }[] = [
+// `planned` marks a module that is not built yet; its value is the roadmap phase label.
+const modules: {
+  label: string
+  title: string
+  body: string
+  planned?: string
+  endpoints?: string[]
+  reasons?: string[]
+}[] = [
   {
     label: '01 · License server',
-    title: 'Answers every DRM in under 50 ms.',
-    body: 'One endpoint per DRM system, all behind the same policy check. Stateless, so you add servers behind a load balancer when traffic grows.',
-    endpoints: [
-      '/v1/license/widevine',
-      '/v1/license/fairplay',
-      '/v1/license/playready',
-      '/v1/license/clearkey',
-      '/v1/hls-key/{kid}',
-    ],
+    title: 'Two endpoints, one policy check.',
+    body: 'ClearKey licenses (W3C EME) for Chrome, Firefox, Edge and Android, and HLS AES-128 key delivery for Safari and iOS, both behind the same checks. Both are software protection: the device receives a key it can read. Widevine and FairPlay endpoints are planned for phase 3, once credentials from Google and Apple arrive.',
+    endpoints: ['POST /v1/license/clearkey', 'GET /v1/hls-key/{kid}', 'GET /healthz'],
   },
   {
     label: '02 · Key store',
     title: 'Envelope encryption, your master key.',
-    body: 'Every content key is sealed with AES-256-GCM under a master key held in AWS KMS, GCP KMS, Azure Key Vault, HashiCorp Vault or a local file. Rotate the master key without re-encrypting video.',
+    body: "Every content key is sealed with AES-256-GCM under a master key file on your server (data/master.key, created with 0600 permissions on first use). The key ID is bound in, so a sealed key can't be moved to another ID. Sealed keys live in one JSON file, and keys list never prints a key. Back up the master key: without it, content keys can't be recovered.",
   },
   {
     label: '03 · Packager',
     title: 'One encrypted copy for every screen.',
-    body: 'Converts HLS or MP4 to CMAF with cbcs encryption and writes HLS and DASH manifests. Already on MediaConvert? Point its SPEKE v2 setting at openDRM instead.',
+    planned: 'Planned · phase 2',
+    body: 'Not built yet: openDRM does not encrypt video today. Phase 2 adds opendrm package (CMAF with cbcs encryption, HLS and DASH manifests) and a SPEKE v2 endpoint for AWS MediaConvert. Until then, encrypting content with a key openDRM holds needs your own code against the key store.',
   },
   {
     label: '04 · Policy engine',
     title: 'Rules you can read out loud.',
-    body: '"Premium plan, 2 streams, 1080p only on hardware DRM, India and Nepal." Each denial names its reason, so support can answer viewers in one line.',
-    reasons: ['not_entitled', 'geo_blocked', 'security_level', 'concurrency', 'device_revoked'],
+    body: '"Paid plan only, tokens under two minutes old, two streams at once, not in blocked countries." Each policy in opendrm.json sets required claims, a maximum token age, a stream limit and blocked countries (read from a header your CDN sets). Keys created with -hardware are never released to ClearKey or HLS AES-128, so for now nobody receives them. Each denial returns its reason and a message written for viewers.',
+    reasons: [
+      'invalid_token',
+      'token_expired',
+      'not_entitled',
+      'device_revoked',
+      'geo_blocked',
+      'security_level',
+      'concurrency',
+      'unknown_key',
+    ],
   },
   {
     label: '05 · Sessions',
     title: 'Stop password sharing politely.',
-    body: 'Short leases track active streams per account. Revoke a lost phone, sign out every device, or cap streams per plan.',
+    body: 'Each granted license starts or renews a lease for that account and device (the device claim in the token), 600 seconds by default. A stream limit caps how many devices one account holds leases on at once. Leases are kept in memory, so limits apply per running instance. Revoked devices are checked on every request, but nothing can revoke a device yet.',
   },
   {
     label: '06 · Console & API',
-    title: 'A console for ops. An API for everything.',
-    body: 'Everything in the console is an API call too. SDKs for Python, Node and Go sign tokens in one line. Webhooks fire on denials and revocations.',
+    title: 'A console for ops, an API for admins.',
+    planned: 'Planned · phase 4',
+    body: 'Not built yet: phase 4 adds a Vue console, an admin API and a persistent license log. Today you work through the CLI (serve, keys create, keys list, token) and opendrm.json. To sign playback tokens in your backend, the Python helper opendrm-python has playback_token(); it installs from GitHub and is not on PyPI. It is the only SDK so far.',
   },
 ]
 </script>
@@ -47,6 +60,7 @@ const modules: { label: string; title: string; body: string; endpoints?: string[
       <li v-for="m in modules" :key="m.label" class="module">
         <div class="head">
           <p class="label">{{ m.label }}</p>
+          <p v-if="m.planned" class="planned">{{ m.planned }}</p>
           <h2 class="title">{{ m.title }}</h2>
         </div>
         <div class="detail">
@@ -97,6 +111,18 @@ const modules: { label: string; title: string; body: string; endpoints?: string[
   color: var(--color-ink-muted);
   font-family: var(--font-mono);
   font-size: 13px;
+  line-height: 16px;
+}
+
+/* Same look as the status badges on the DRM support cards. */
+.planned {
+  align-self: start;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background: var(--color-signal);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 700;
   line-height: 16px;
 }
 
