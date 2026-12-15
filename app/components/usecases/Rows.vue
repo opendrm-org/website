@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// `highlight` tags are the yellow "coming in" chips.
+// Only what phase 1 does. `highlight` tags are the yellow "planned" chips (roadmap phase, no dates).
 const cases: {
   title: string
   body: string
@@ -8,29 +8,33 @@ const cases: {
 }[] = [
   {
     title: 'Online courses and e-learning',
-    body: 'Stop course rips from showing up on Telegram. Limit each student to their devices, and keep paid lessons off public URLs.',
-    tags: [{ label: 'Device limits' }, { label: 'Per-course entitlements' }, { label: 'Offline downloads' }],
-    link: { label: "Read Happy Thoughts' story →", to: '/customers/happy-thoughts' },
+    body: 'Keep paid lessons off public URLs. Every license request needs a short-lived token your backend signs for that student and course, and a policy can require a claim such as plan=paid and cap how many streams one account plays at once across devices.',
+    tags: [{ label: 'Per-course tokens' }, { label: 'Required claims' }, { label: 'Streams at once' }],
   },
   {
     title: 'Subscription streaming (OTT)',
-    body: 'Plans, stream limits and HD on hardware DRM only, which is what studios ask for in licensing deals.',
-    tags: [{ label: 'Concurrent streams' }, { label: 'HDCP rules' }, { label: 'Smart TVs' }],
+    body: 'Gate titles on a plan claim and limit streams per account. Mark the 1080p key hardware-only and it is never released to ClearKey or HLS AES-128; with no hardware DRM built yet, that means nobody gets it today.',
+    tags: [
+      { label: 'Plan claims' },
+      { label: 'Streams at once' },
+      { label: 'Hardware-only keys' },
+      { label: 'Widevine / FairPlay: planned · phase 3', highlight: true },
+    ],
   },
   {
     title: 'Wellness, fitness and meditation apps',
-    body: 'Mobile-first libraries on Expo or native apps, with downloads for offline practice that expire when the subscription does.',
-    tags: [{ label: 'expo-video' }, { label: 'Expiring downloads' }],
+    body: 'Subscription libraries on phones. openDRM serves ClearKey licenses to Android and HLS AES-128 keys to iOS, each behind a token tied to the subscriber.',
+    tags: [{ label: 'Android · ClearKey' }, { label: 'iOS · HLS AES-128' }, { label: 'Short-lived tokens' }],
   },
   {
     title: 'Corporate training and internal video',
-    body: 'Keep board recordings and product roadmaps inside the company. Sign in with your SSO, run it inside your VPC.',
-    tags: [{ label: 'Private network' }, { label: 'Audit log' }],
+    body: 'Keep internal recordings on servers you run, with the content keys stored there too. Require a claim your backend sets, block countries through a header from your CDN, and read every allow or deny as a JSON line on stdout.',
+    tags: [{ label: 'Self-hosted' }, { label: 'Required claims' }, { label: 'Blocked countries' }],
   },
   {
-    title: 'Pay-per-view and live events',
-    body: 'Short rental windows, key rotation during live streams, and one-click cut-off for leaked accounts.',
-    tags: [{ label: 'Rental windows' }, { label: 'Live: v0.5', highlight: true }],
+    title: 'Pay-per-view and rentals',
+    body: 'Your backend signs playback tokens for a title only while the purchase is valid, and a policy rejects tokens older than its max_token_age.',
+    tags: [{ label: 'Per-title tokens' }, { label: 'Token age limit' }],
   },
 ]
 </script>

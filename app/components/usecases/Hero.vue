@@ -2,6 +2,10 @@
   <section class="usecases-hero section">
     <p class="eyebrow">Use cases</p>
     <h1 class="headline">Built for anyone who sells video.</h1>
+    <p class="lead">
+      What phase 1 does for each, today: per-title tokens, required claims, stream limits, blocked countries. Protection
+      is software only (ClearKey and HLS AES-128) until Widevine and FairPlay arrive in phase 3.
+    </p>
   </section>
 </template>
 
@@ -23,6 +27,13 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 78px;
+}
+
+.lead {
+  max-width: 720px;
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 28px;
 }
 
 @media (max-width: 640px) {
