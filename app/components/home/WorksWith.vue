@@ -1,10 +1,11 @@
 <script setup lang="ts">
-const tools = ['AWS MediaConvert', 'Bunny', 'Cloudflare', 'Shaka Player', 'ExoPlayer', 'AVPlayer', 'Kubernetes']
+// Formats and protocols phase 1 actually speaks (product README and source).
+const tools = ['W3C EME ClearKey', 'HLS AES-128', 'HS256 JWT tokens', 'JSON config']
 </script>
 
 <template>
-  <section class="works section" aria-label="Works with your stack">
-    <p class="eyebrow label">Works with your stack</p>
+  <section class="works section" aria-label="What phase 1 speaks">
+    <p class="eyebrow label">Speaks</p>
     <ul class="tools">
       <li v-for="tool in tools" :key="tool">{{ tool }}</li>
     </ul>
