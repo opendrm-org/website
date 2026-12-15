@@ -6,7 +6,6 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
-      titleTemplate: (title?: string) => (title ? `${title} · openDRM` : 'openDRM: self-hosted DRM, no toll per viewer'),
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
