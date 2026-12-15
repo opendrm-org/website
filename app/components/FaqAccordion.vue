@@ -6,8 +6,13 @@ import type { FaqItem } from '~/utils/site'
 
 const props = withDefaults(defineProps<{ items: FaqItem[]; answerWidth?: string }>(), { answerWidth: '720px' })
 
-// Rows that have an answer start open, as in the design.
-const open = ref(new Set(props.items.flatMap((item, i) => (item.a ? [i] : []))))
+// Rows that have an answer start open, as in the design; reset whenever the list changes.
+const initiallyOpen = () => new Set(props.items.flatMap((item, i) => (item.a ? [i] : [])))
+const open = ref(initiallyOpen())
+watch(
+  () => props.items,
+  () => (open.value = initiallyOpen()),
+)
 
 function toggle(i: number) {
   const next = new Set(open.value)
