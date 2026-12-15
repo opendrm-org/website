@@ -120,7 +120,8 @@ const cases: {
 
 .tag {
   flex-shrink: 0;
-  padding: 5px 10px;
+  /* 29px tall in the design (Paper adds a 1px inline-box strut below the label). */
+  padding: 5px 10px 6px;
   border: 1px solid var(--color-rule);
   color: var(--color-ink);
   font-size: 13px;
