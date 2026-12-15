@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// "open" wordmark with the padlock ring in place of the "o", the yellow DRM plate,
-// and an optional outlined PRO tag (pro.open-drm.com).
-defineProps<{ pro?: boolean }>()
+// "open" wordmark with the padlock ring in place of the "o", and the yellow DRM plate.
 </script>
 
 <template>
@@ -20,7 +18,6 @@ defineProps<{ pro?: boolean }>()
       </svg>
     </span>
     <span class="plate" aria-hidden="true">DRM</span>
-    <span v-if="pro" class="pro" aria-hidden="true">PRO</span>
   </span>
 </template>
 
@@ -67,15 +64,4 @@ defineProps<{ pro?: boolean }>()
   line-height: 28px;
 }
 
-.pro {
-  padding: 3px 7px;
-  border: 1.5px solid #FFFFFF;
-  border-radius: 2px;
-  color: #FFFFFF;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 14px;
-}
 </style>
