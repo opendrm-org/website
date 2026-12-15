@@ -55,7 +55,7 @@ const rows = [
         <span class="sep">/</span>
         <span>Self-hosted</span>
         <span class="sep">/</span>
-        <span>Your keys never leave you</span>
+        <span>No vendor holds your keys</span>
       </p>
     </div>
 

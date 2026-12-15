@@ -8,7 +8,7 @@ const cases: {
 }[] = [
   {
     title: 'Online courses and e-learning',
-    body: 'Keep paid lessons off public URLs. Every license request needs a short-lived token your backend signs for that student and course, and a policy can require a claim such as plan=paid and cap how many streams one account plays at once across devices.',
+    body: 'Only enrolled students get the key. Every license request needs a short-lived token your backend signs for that student and course, and a policy can require a claim such as plan=paid and cap how many streams one account plays at once across devices.',
     tags: [{ label: 'Per-course tokens' }, { label: 'Required claims' }, { label: 'Streams at once' }],
   },
   {
