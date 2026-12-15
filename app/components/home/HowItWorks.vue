@@ -1,19 +1,19 @@
 <script setup lang="ts">
 const steps = [
   {
-    title: 'Encrypt once',
-    body: 'Point openDRM at your existing HLS or MP4. It writes CMAF files that every DRM system can play, keys stored in your KMS.',
-    code: 'opendrm package s3://videos/course-3/',
+    title: 'Create keys',
+    body: 'One content key per title and track, each tied to a policy and wrapped with AES-256-GCM under a master key on your server. openDRM does not encrypt the video itself yet: the packager is planned for phase 2.',
+    code: 'bin/opendrm keys create -title ip-c3 -track sd -policy paid-members',
   },
   {
     title: 'Sign a token',
-    body: 'Your backend already knows who paid. It signs a 60-second playback token with our SDK and hands it to the player.',
-    code: 'playback_token(user, "course-3")',
+    body: 'Your backend already knows who paid. It signs a short-lived HS256 playback token for that user and title, with the Python helper or your own JWT code, and hands it to the player.',
+    code: 'playback_token(secret=s, user=u, title="ip-c3", claims={"plan": "paid"})',
   },
   {
-    title: 'Play anywhere',
-    body: 'Browsers, Android, iPhone, smart TVs. openDRM checks your policy and answers in Widevine, FairPlay or PlayReady.',
-    code: 'POST /v1/license/widevine → 200',
+    title: 'Player asks for the key',
+    body: 'Chrome, Firefox, Edge and Android get a ClearKey license. Safari and iOS fetch an HLS AES-128 key. openDRM checks the policy first and names the reason when it says no.',
+    code: 'POST /v1/license/clearkey · GET /v1/hls-key/{kid}',
   },
 ]
 </script>
@@ -23,11 +23,11 @@ const steps = [
     <div class="intro">
       <div class="heading">
         <p class="eyebrow">How it works</p>
-        <h2 class="h-section title">Three steps from open URL to protected stream.</h2>
+        <h2 class="h-section title">Three steps from a key to a license.</h2>
       </div>
       <p class="aside">
-        No change to how you transcode or where you store files. openDRM sits beside your app and answers the license
-        requests.
+        openDRM sits beside your app and answers license and key requests. Until the packager lands in phase 2,
+        encrypting your video with those keys takes your own code against the key store.
       </p>
     </div>
     <ol class="steps">
@@ -121,6 +121,7 @@ const steps = [
 
 .code-chip {
   align-self: stretch;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 960px) {
