@@ -1,15 +1,35 @@
 <script setup lang="ts">
-type Tab = 'docker' | 'helm' | 'compose'
+// The README's "Try it" commands, split into steps. Output lines are only the documented ones:
+// `opendrm version` prints "opendrm 0.1.0-dev"; GET /healthz returns {"status":"ok"}.
+type Step = 'build' | 'configure' | 'run'
 
-const active = ref<Tab>('docker')
-const tabs: Tab[] = ['docker', 'helm', 'compose']
+const active = ref<Step>('build')
+const steps: Step[] = ['build', 'configure', 'run']
 
-// Pills mirror the terminal tabs; "Binary" has no tab and goes to the install page.
-const pills: { label: string; tab?: Tab }[] = [
-  { label: 'Docker', tab: 'docker' },
-  { label: 'Helm chart', tab: 'helm' },
-  { label: 'Docker Compose', tab: 'compose' },
-  { label: 'Binary' },
+const screens: Record<Step, { kind: 'cmd' | 'out'; text: string }[]> = {
+  build: [
+    { kind: 'cmd', text: 'go build -o bin/opendrm ./cmd/opendrm' },
+    { kind: 'cmd', text: 'bin/opendrm version' },
+    { kind: 'out', text: `opendrm ${VERSION}` },
+  ],
+  configure: [
+    { kind: 'cmd', text: 'cp opendrm.example.json opendrm.json' },
+    { kind: 'cmd', text: 'export OPENDRM_TOKEN_SECRET=$(openssl rand -hex 32)' },
+    { kind: 'cmd', text: 'bin/opendrm keys create -title ip-c3 -track sd -policy paid-members' },
+  ],
+  run: [
+    { kind: 'cmd', text: 'bin/opendrm serve' },
+    { kind: 'cmd', text: 'curl -s localhost:8080/healthz' },
+    { kind: 'out', text: '{"status":"ok"}' },
+  ],
+}
+
+// Pills mirror the terminal steps; the last one goes to the full guide.
+const pills: { label: string; step?: Step }[] = [
+  { label: 'Build from source', step: 'build' },
+  { label: 'Configure', step: 'configure' },
+  { label: 'Run', step: 'run' },
+  { label: 'Self-hosting guide' },
 ]
 </script>
 
@@ -17,20 +37,20 @@ const pills: { label: string; tab?: Tab }[] = [
   <section class="selfhost section">
     <div class="copy">
       <p class="eyebrow">Self-host</p>
-      <h2 class="h-section">One container. Your cloud.</h2>
+      <h2 class="h-section">One binary. Your servers.</h2>
       <p class="lead">
-        A single Go binary with the console built in. Runs on a $20 VM, scales to millions of plays behind a load
-        balancer.
+        A single Go program: server and CLI. Build it from source, keep keys in a local file, no database. It speaks
+        plain HTTP, so run it behind your own TLS proxy or CDN.
       </p>
       <div class="pills">
         <template v-for="pill in pills" :key="pill.label">
           <button
-            v-if="pill.tab"
+            v-if="pill.step"
             type="button"
             class="pill"
-            :class="{ on: active === pill.tab }"
-            :aria-pressed="active === pill.tab"
-            @click="active = pill.tab"
+            :class="{ on: active === pill.step }"
+            :aria-pressed="active === pill.step"
+            @click="active = pill.step"
           >
             {{ pill.label }}
           </button>
@@ -40,28 +60,21 @@ const pills: { label: string; tab?: Tab }[] = [
     </div>
 
     <div class="terminal">
-      <div class="tabs" role="tablist" aria-label="Install method">
+      <div class="tabs" role="tablist" aria-label="Setup step">
         <button
-          v-for="tab in tabs"
-          :key="tab"
+          v-for="step in steps"
+          :key="step"
           type="button"
           role="tab"
           class="tab"
-          :class="{ on: active === tab }"
-          :aria-selected="active === tab"
-          @click="active = tab"
+          :class="{ on: active === step }"
+          :aria-selected="active === step"
+          @click="active = step"
         >
-          {{ tab }}
+          {{ step }}
         </button>
       </div>
-      <pre v-if="active === 'docker'" class="screen"><span class="y">$</span> docker run -d --name opendrm -p 8080:8080 \
-    -v opendrm:/data ghcr.io/opendrm-org/opendrm
-
-<span class="m">  ✔ opendrm 0.3.0 listening on :8080</span>
-<span class="m">  ✔ open http://localhost:8080 to finish setup</span>
-<span class="m">  ✔ bootstrap code: </span><span class="y">7QX4-K9PM</span></pre>
-      <pre v-else-if="active === 'helm'" class="screen"><span class="y">$</span> helm install opendrm opendrm/opendrm</pre>
-      <pre v-else class="screen"><span class="y">$</span> docker compose up -d</pre>
+      <pre class="screen"><span v-for="(line, i) in screens[active]" :key="`${active}-${i}`" class="line"><template v-if="line.kind === 'cmd'"><span class="y">$</span> {{ line.text }}</template><span v-else class="m">{{ line.text }}</span></span></pre>
     </div>
   </section>
 </template>
@@ -162,6 +175,10 @@ const pills: { label: string; tab?: Tab }[] = [
 
 .m {
   color: var(--color-dark-muted);
+}
+
+.line {
+  display: block;
 }
 
 @media (max-width: 1100px) {
