@@ -1,30 +1,44 @@
 <script setup lang="ts">
-const command = `docker run ${DOCKER_IMAGE}`
+// The build line from the product README's "Try it".
+const command = 'go build -o bin/opendrm ./cmd/opendrm'
 const { copied, copy } = useCopy()
 
+// A real exchange with POST /v1/license/clearkey. The KID and key are sample values.
+const kid = '95nDCInx2uGkiHUf2Zae-Q'
+const exchange: { kind: 'cmd' | 'cont' | 'out'; text: string }[] = [
+  { kind: 'cmd', text: 'TOKEN=$(bin/opendrm token -user user_1 -title ip-c3 -claim plan=paid)' },
+  { kind: 'cmd', text: 'curl -s -X POST localhost:8080/v1/license/clearkey \\' },
+  { kind: 'cont', text: '    -H "Authorization: Bearer $TOKEN" \\' },
+  { kind: 'cont', text: `    -d '{"kids":["${kid}"],"type":"temporary"}'` },
+  { kind: 'out', text: `{"keys":[{"kty":"oct","kid":"${kid}",` },
+  { kind: 'out', text: '  "k":"AAAAAAAAAAAAAAAAAAAAAA"}],"type":"temporary"}' },
+]
+
+// The same request, refused. Each denial comes back with its reason.
 const rows = [
-  { name: 'widevine', status: 'Live', tone: 'granted' },
-  { name: 'fairplay', status: 'Live', tone: 'granted' },
-  { name: 'playready', status: 'Testing', tone: 'signal' },
-  { name: '14:02 · user_8812 · 3rd device', status: 'Denied', tone: 'denied' },
+  { name: 'token without plan=paid', reason: 'not_entitled' },
+  { name: 'token older than max_token_age', reason: 'token_expired' },
+  { name: 'country in blocked_countries', reason: 'geo_blocked' },
+  { name: 'one stream over max_streams', reason: 'concurrency' },
 ]
 </script>
 
 <template>
   <section class="hero section">
     <div class="copy">
-      <NuxtLink to="/roadmap#changelog" class="pill">
-        <span class="pill-tag">New</span>
-        <span class="pill-text">PlayReady support lands in v0.3 · Read the changelog</span>
+      <NuxtLink to="/roadmap" class="pill">
+        <span class="pill-tag">Phase 1</span>
+        <span class="pill-text">ClearKey and HLS AES-128 work today · See the roadmap</span>
       </NuxtLink>
       <h1 class="headline">DRM without<br />the toll.</h1>
       <p class="lead">
-        The source-available license server, key store and packager for Widevine, FairPlay and PlayReady. Run it on
-        your own servers. Pay nobody per device, per license or per viewer.
+        The source-available license server and key store for video. Phase 1 serves ClearKey licenses and HLS AES-128
+        keys behind tokens your backend signs; Widevine and FairPlay are planned for phase 3. Run it on your own
+        servers. Pay nobody per device, per license or per viewer.
       </p>
       <div class="ctas">
-        <NuxtLink to="/self-hosting" class="btn-deploy">Deploy in 5 minutes</NuxtLink>
-        <button type="button" class="cmd" :aria-label="copied ? 'Copied' : 'Copy docker command'" @click="copy(command)">
+        <NuxtLink to="/self-hosting" class="btn-deploy">Run it yourself</NuxtLink>
+        <button type="button" class="cmd" :aria-label="copied ? 'Copied' : 'Copy build command'" @click="copy(command)">
           <span class="prompt">$</span>
           <span class="cmd-text">{{ command }}</span>
           <svg v-if="!copied" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -45,34 +59,21 @@ const rows = [
       </p>
     </div>
 
-    <div class="console" aria-hidden="true">
+    <div class="demo" aria-hidden="true">
       <div class="chrome">
         <span class="dot" /><span class="dot" /><span class="dot" />
-        <span class="url">drm.yourdomain.com</span>
+        <span class="url">terminal</span>
       </div>
       <div class="body">
         <div class="head">
-          <span class="title">Overview</span>
-          <span class="range">last 24 h</span>
+          <span class="title">One license request</span>
+          <span class="range">sample values</span>
         </div>
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-label">Licenses</span>
-            <span class="stat-value">48,213</span>
-          </div>
-          <div class="stat ruled">
-            <span class="stat-label">Streams</span>
-            <span class="stat-value">3,412</span>
-          </div>
-          <div class="stat highlight">
-            <span class="stat-label">Per license</span>
-            <span class="stat-value">₹0</span>
-          </div>
-        </div>
+        <pre class="exchange"><span v-for="(line, i) in exchange" :key="i" class="line" :class="line.kind"><span v-if="line.kind === 'cmd'" class="ps">$ </span>{{ line.text }}</span></pre>
         <div class="rows">
-          <div v-for="row in rows" :key="row.name" class="row">
+          <div v-for="row in rows" :key="row.reason" class="row">
             <span class="row-name">{{ row.name }}</span>
-            <span class="badge" :class="row.tone">{{ row.status }}</span>
+            <span class="badge denied">{{ row.reason }}</span>
           </div>
         </div>
       </div>
@@ -212,8 +213,8 @@ const rows = [
   color: var(--color-dark-border);
 }
 
-/* Console preview */
-.console {
+/* Terminal preview */
+.demo {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -279,53 +280,30 @@ const rows = [
   line-height: 14px;
 }
 
-.stats {
-  display: flex;
+.exchange {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
   border-top: 2px solid var(--color-ink);
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: pre;
 }
 
-.stat {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 10px 10px 0;
+.line {
+  display: block;
 }
 
-.stat.ruled {
-  padding: 10px;
-  border-left: 1px solid var(--color-rule);
-}
-
-.stat.highlight {
-  padding: 10px;
-  background: var(--color-signal);
-}
-
-.stat-label {
+.ps {
   color: var(--color-ink-muted);
-  font-size: 10px;
+}
+
+.out {
+  color: var(--color-granted);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 12px;
-  text-transform: uppercase;
-}
-
-.stat-value {
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 34px;
-}
-
-.highlight .stat-label {
-  color: var(--color-ink);
-  font-weight: 700;
-}
-
-.highlight .stat-value {
-  font-weight: 800;
 }
 
 .rows {
@@ -338,6 +316,7 @@ const rows = [
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding-block: 9px;
   border-bottom: 1px solid var(--color-rule);
 }
@@ -357,20 +336,10 @@ const rows = [
   padding: 2px 7px;
   border-radius: 2px;
   color: #FFFFFF;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
   line-height: 12px;
-  text-transform: uppercase;
-}
-
-.badge.granted {
-  background: var(--color-granted);
-}
-
-.badge.signal {
-  background: var(--color-signal);
-  color: var(--color-ink);
 }
 
 .badge.denied {
@@ -383,7 +352,7 @@ const rows = [
     align-items: stretch;
   }
 
-  .console {
+  .demo {
     width: 100%;
     max-width: 560px;
   }
