@@ -11,7 +11,6 @@ useHead({ title: '' })
     <HomeFeatures />
     <HomeCoverage />
     <HomeSelfHost />
-    <HomeCaseStudy />
     <HomeFaq />
     <FinalCta />
   </div>
