@@ -11,7 +11,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Source-available license server, key store and packager for Widevine, FairPlay and PlayReady. Run it on your own servers.',
+            'Self-hosted DRM license server, key store and policy engine. Phase 1 serves ClearKey licenses and HLS AES-128 keys to players with a playback token your backend signed.',
         },
       ],
       link: [
