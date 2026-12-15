@@ -6,47 +6,36 @@ const systems: {
   devices: string
   facts: [string, string][]
 }[] = [
+  // Credential facts follow docs/getting-drm-credentials.md in the product repo.
   {
     name: 'Widevine',
-    badge: 'LIVE',
-    tone: 'granted',
-    devices: 'Google · Chrome, Firefox, Edge, Android, Android TV, Chromecast, most smart TVs',
+    badge: 'Planned · phase 3',
+    tone: 'signal',
+    devices: 'Google · Chrome, Firefox, Edge, Android',
     facts: [
-      ['What you need', 'Service certificate + key'],
-      ['Cost from Google', 'Free'],
-      ['Security levels', 'L1 hardware, L3 software'],
-      ['Typical approval', 'Weeks'],
+      ['What you get', 'Test, then Production credentials'],
+      ['Cost from Google', 'No fee; license agreement required'],
+      ['Who applies', 'Your company'],
+      ['Approval', 'Can be slow for small companies'],
     ],
   },
   {
     name: 'FairPlay',
-    badge: 'LIVE',
-    tone: 'granted',
-    devices: 'Apple · Safari, iPhone, iPad, Mac, Apple TV, AirPlay',
-    facts: [
-      ['What you need', 'Certificate, private key, ASK'],
-      ['Cost from Apple', 'Developer Program fee'],
-      ['Who applies', 'Account Holder of an org team'],
-      ['Typical approval', 'Days to weeks'],
-    ],
-  },
-  {
-    name: 'PlayReady',
-    badge: 'NEW IN v0.3',
+    badge: 'Planned · phase 3',
     tone: 'signal',
-    devices: 'Microsoft · Edge on Windows, Xbox, Samsung and LG TVs, set-top boxes',
+    devices: 'Apple · Safari on Mac, every browser on iPhone and iPad, iOS apps',
     facts: [
-      ['What you need', 'Server certificate + key'],
-      ['Cost from Microsoft', 'Commercial license'],
-      ['Security levels', 'SL3000, SL2000, SL150'],
-      ['Typical approval', 'Weeks'],
+      ['What you need', 'FPS certificate, private key, ASk'],
+      ['Cost from Apple', 'In the Developer Program (US$99/yr)'],
+      ['Who applies', 'The Account Holder'],
+      ['Approval', 'A few days; some take longer'],
     ],
   },
 ]
 </script>
 
 <template>
-  <section class="drm-cards section" aria-label="DRM systems">
+  <section class="drm-cards section" aria-label="Hardware DRM systems">
     <article v-for="s in systems" :key="s.name" class="card">
       <div class="head">
         <h2 class="name">{{ s.name }}</h2>
@@ -59,7 +48,7 @@ const systems: {
           <dd>{{ v }}</dd>
         </div>
       </dl>
-      <a :href="DOCS_URL" class="apply">How to apply →</a>
+      <a :href="CREDENTIALS_GUIDE_URL" class="apply">How to apply →</a>
     </article>
   </section>
 </template>

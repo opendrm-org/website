@@ -1,25 +1,40 @@
 <script setup lang="ts">
-const sdks: { name: string; body: string; install: string; soon?: boolean }[] = [
-  { name: 'Web', body: 'Shaka Player, hls.js, Video.js. EME on every modern browser.', install: 'npm i @opendrm/web' },
-  { name: 'Android', body: 'ExoPlayer / Media3 with Widevine L1 where the phone has it.', install: 'dev.opendrm:media3' },
+// What a player or backend needs to talk to openDRM today. `soon` rows show plain muted text instead of code.
+const sdks: { name: string; body: string; install: string; href?: string; soon?: boolean }[] = [
   {
-    name: 'iOS & tvOS',
-    body: 'AVPlayer with AVContentKeySession, offline downloads included.',
-    install: 'Swift Package',
+    name: 'ClearKey players',
+    body: 'Any EME player that can send the playback token as an Authorization: Bearer header with its license request.',
+    install: 'POST /v1/license/clearkey',
   },
-  { name: 'React Native', body: 'expo-video and react-native-video config plugins.', install: 'npx expo install' },
-  { name: 'Smart TV', body: 'Tizen, webOS and Android TV samples.', install: 'Coming in v0.4', soon: true },
+  {
+    name: 'HLS AES-128 players',
+    body: "Point the EXT-X-KEY URI at openDRM. Players that can't set headers on key requests pass the token as a query parameter.",
+    install: 'GET /v1/hls-key/{kid}?token=…',
+  },
+  {
+    name: 'Your backend',
+    body: 'Signs the playback token (an HS256 JWT). The Python helper does it in one call; it installs from GitHub, not PyPI.',
+    install: 'playback_token(secret, user, title)',
+    href: PYTHON_HELPER_URL,
+  },
+  {
+    name: 'Player SDKs',
+    body: "None yet: you configure your player's license and key URLs yourself. Browser and device coverage hasn't been tested independently.",
+    install: 'Not built',
+    soon: true,
+  },
 ]
 </script>
 
 <template>
   <section id="platforms" class="platforms section">
-    <h2 class="title">Player SDKs and samples</h2>
+    <h2 class="title">Players and tokens</h2>
     <ul class="list">
       <li v-for="sdk in sdks" :key="sdk.name" class="sdk">
         <h3 class="name">{{ sdk.name }}</h3>
         <p class="body">{{ sdk.body }}</p>
         <p v-if="sdk.soon" class="install soon">{{ sdk.install }}</p>
+        <a v-else-if="sdk.href" :href="sdk.href" class="install"><code>{{ sdk.install }}</code></a>
         <code v-else class="install">{{ sdk.install }}</code>
       </li>
     </ul>
@@ -85,6 +100,11 @@ const sdks: { name: string; body: string; install: string; soon?: boolean }[] = 
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 16px;
+}
+
+a.install {
+  text-decoration: underline 1px;
+  text-underline-position: from-font;
 }
 
 .install.soon {

@@ -2,11 +2,12 @@
   <section class="drm-hero section">
     <div class="heading">
       <p class="eyebrow">DRM support</p>
-      <h1 class="headline">Three gatekeepers. One server.</h1>
+      <h1 class="headline">Two gatekeepers. Start before they answer.</h1>
     </div>
     <p class="lead">
-      Google, Apple and Microsoft each run the DRM built into their devices. You apply to each once; openDRM speaks all
-      three.
+      Google and Apple run the DRM built into their devices, and each streaming service applies for its own credentials.
+      openDRM's Widevine and FairPlay backends are planned for phase 3. Today it serves ClearKey and HLS AES-128, which
+      need no agreement with anyone.
     </p>
   </section>
 </template>

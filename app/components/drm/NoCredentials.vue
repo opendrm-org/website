@@ -3,8 +3,9 @@
     <div class="copy">
       <h2 class="title">Waiting on approvals? Start with ClearKey and HLS-AES today.</h2>
       <p class="body">
-        Same tokens, policies and sessions, with software-only protection. Switch each title to Widevine or FairPlay the
-        day the credentials arrive. No re-encode.
+        ClearKey covers Chrome, Firefox, Edge and Android; HLS AES-128 covers Safari and iOS. Both use the same tokens,
+        policies and stream limits. They are software-only protection: they stop casual downloading and link sharing, not
+        a determined attacker.
       </p>
     </div>
     <NuxtLink to="/self-hosting" class="btn">Start without credentials</NuxtLink>
