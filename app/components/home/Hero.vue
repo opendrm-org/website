@@ -69,7 +69,7 @@ const rows = [
           <span class="title">One license request</span>
           <span class="range">sample values</span>
         </div>
-        <pre class="exchange"><span v-for="(line, i) in exchange" :key="i" class="line" :class="line.kind"><span v-if="line.kind === 'cmd'" class="ps">$ </span>{{ line.text }}</span></pre>
+        <pre class="exchange"><span v-for="(line, i) in exchange" :key="i" class="line" :class="`line-${line.kind}`"><span v-if="line.kind === 'cmd'" class="ps">$ </span>{{ line.text }}</span></pre>
         <div class="rows">
           <div v-for="row in rows" :key="row.reason" class="row">
             <span class="row-name">{{ row.name }}</span>
@@ -301,7 +301,7 @@ const rows = [
   color: var(--color-ink-muted);
 }
 
-.out {
+.line-out {
   color: var(--color-granted);
   font-weight: 600;
 }
