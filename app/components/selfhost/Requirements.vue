@@ -1,27 +1,40 @@
 <script setup lang="ts">
 // `required: false` items are optional (open circle instead of a tick).
 const needs = [
-  { title: 'A server or cluster', body: '1 vCPU and 1 GB RAM is enough to start.', required: true },
   {
-    title: 'A domain with HTTPS',
-    body: "Browsers only allow DRM license requests over HTTPS. Built-in Let's Encrypt.",
+    title: 'One server with Go',
+    body: 'Go 1.27.4 or newer to build. openDRM runs as one process with no database: keys live in data/keys.json, policies in opendrm.json.',
     required: true,
   },
-  { title: 'A database', body: 'SQLite for one server, Postgres when you run more than one.', required: true },
-  { title: 'A KMS (recommended)', body: 'AWS, GCP, Azure or Vault. A local master key file works too.', required: false },
   {
-    title: 'DRM credentials (when ready)',
-    body: 'From Google, Apple and Microsoft. The console walks you through each.',
+    title: 'HTTPS in front',
+    body: 'The server speaks plain HTTP. Browsers only run EME on HTTPS pages, so put a TLS-terminating proxy or CDN in front.',
+    required: true,
+  },
+  {
+    title: 'A token secret',
+    body: 'OPENDRM_TOKEN_SECRET, at least 32 characters, shared with the backend that signs playback tokens.',
+    required: true,
+  },
+  {
+    title: 'A backup of data/master.key',
+    body: "Created on first use. Without it, content keys can't be recovered.",
+    required: true,
+  },
+  {
+    title: 'A country header (optional)',
+    body: 'To block countries, your CDN or proxy sets a header such as CF-IPCountry. Without it, no one is geo-blocked.',
     required: false,
   },
 ]
 
-const steps = [
-  'Open the console and enter the bootstrap code from the logs',
-  'Create the admin account and turn on two-factor',
-  'Choose where the master key lives',
-  'Connect your storage and CDN',
-  'Connect Widevine, FairPlay and PlayReady, then play a test title',
+// `code` is shown after the text as a command.
+const steps: { text: string; code?: string }[] = [
+  { text: 'Copy the example config and edit its policies', code: 'cp opendrm.example.json opendrm.json' },
+  { text: 'Create a key for each title track', code: 'bin/opendrm keys create -title ip-c3 -track sd -policy paid-members' },
+  { text: 'Start the server on :8080; it logs JSON lines to stdout', code: 'bin/opendrm serve' },
+  { text: 'Check that it answers {"status":"ok"}', code: 'curl localhost:8080/healthz' },
+  { text: 'Mint a test token, then request a ClearKey license with it', code: 'bin/opendrm token -user user_1 -title ip-c3 -claim plan=paid' },
 ]
 </script>
 
@@ -42,9 +55,12 @@ const steps = [
     <div class="col">
       <h2 class="title">After install</h2>
       <ol class="list">
-        <li v-for="(step, i) in steps" :key="step" class="step">
+        <li v-for="(step, i) in steps" :key="step.text" class="step">
           <span class="num">{{ i + 1 }}</span>
-          <span class="step-text">{{ step }}</span>
+          <span class="step-text">
+            {{ step.text }}
+            <code v-if="step.code" class="step-code">{{ step.code }}</code>
+          </span>
         </li>
       </ol>
     </div>
@@ -146,9 +162,21 @@ const steps = [
 }
 
 .step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
   color: var(--color-ink);
   font-size: 16px;
   line-height: 20px;
+}
+
+.step-code {
+  color: var(--color-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 960px) {

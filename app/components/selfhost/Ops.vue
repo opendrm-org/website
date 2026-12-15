@@ -1,9 +1,18 @@
 <script setup lang="ts">
 const items = [
-  { title: 'Upgrades', body: 'Migrations run on start. The console tells you when a new version is out.' },
-  { title: 'Backups', body: 'Back up the database. Keys are useless without your master key.' },
-  { title: 'Monitoring', body: 'Prometheus metrics, OpenTelemetry traces and JSON logs.' },
-  { title: 'High availability', body: 'Stateless servers behind a load balancer, shared Postgres.' },
+  { title: 'Upgrades', body: 'No releases yet. Pull the latest source and rebuild the binary.' },
+  {
+    title: 'Backups',
+    body: 'Back up data/master.key and data/keys.json together. The keys file is useless without the master key.',
+  },
+  {
+    title: 'Monitoring',
+    body: 'Every license decision is a JSON line on stdout, with its reason. GET /healthz for liveness. No metrics endpoint.',
+  },
+  {
+    title: 'Scaling',
+    body: 'Stream limits and device revocations are kept in memory per process, so run one instance for now.',
+  },
 ]
 </script>
 

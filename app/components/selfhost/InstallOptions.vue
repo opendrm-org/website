@@ -1,47 +1,29 @@
 <script setup lang="ts">
-const options = [
+// Building from source is the only way to run openDRM today; the second card says what does not exist.
+const options: { name: string; body: string; code?: string; available: boolean }[] = [
   {
-    name: 'Docker',
-    body: 'One container with SQLite. Best for trying it out and small libraries.',
-    code: `docker run \\\n  ${DOCKER_IMAGE}`,
+    name: 'Build from source',
+    body: 'Needs Go 1.27.4 or newer (the version in go.mod). You get one binary that is both the server and the CLI.',
+    code: 'go build -o bin/opendrm ./cmd/opendrm',
+    available: true,
   },
   {
-    name: 'Docker Compose',
-    body: 'openDRM plus Postgres on one VM. Good for most production setups.',
-    code: 'docker compose up -d',
-  },
-  {
-    name: 'Kubernetes',
-    body: 'Helm chart with autoscaling, pod disruption budgets and probes.',
-    code: 'helm install opendrm opendrm/opendrm',
-  },
-  {
-    name: 'Binary',
-    body: 'A single static Go binary for Linux, macOS and Windows. Use systemd.',
-    code: 'opendrm serve',
+    name: 'Not available yet',
+    body: `No Docker image, no prebuilt binaries and no tagged releases. Version ${VERSION} is built from the main branch.`,
+    available: false,
   },
 ]
-
-const selected = ref(options[0]!.name)
 </script>
 
 <template>
   <section class="install section">
-    <h2 class="title">Pick how you run it</h2>
+    <h2 class="title">How you run it</h2>
     <div class="options">
-      <button
-        v-for="o in options"
-        :key="o.name"
-        type="button"
-        class="option"
-        :class="{ on: selected === o.name }"
-        :aria-pressed="selected === o.name"
-        @click="selected = o.name"
-      >
-        <span class="name">{{ o.name }}</span>
-        <span class="body">{{ o.body }}</span>
-        <code class="code" :class="{ multi: o.code.includes('\n') }">{{ o.code }}</code>
-      </button>
+      <div v-for="o in options" :key="o.name" class="option" :class="{ on: o.available }">
+        <h3 class="name">{{ o.name }}</h3>
+        <p class="body">{{ o.body }}</p>
+        <code v-if="o.code" class="code">{{ o.code }}</code>
+      </div>
     </div>
   </section>
 </template>
@@ -79,10 +61,6 @@ const selected = ref(options[0]!.name)
   border-radius: 2px;
 }
 
-.option:hover {
-  border-color: var(--color-ink);
-}
-
 .option.on {
   border: 2px solid var(--color-ink);
   background: var(--color-signal);
@@ -112,21 +90,9 @@ const selected = ref(options[0]!.name)
   line-height: 16px;
 }
 
-.code.multi {
-  line-height: 18px;
-  white-space: pre;
-}
-
-@media (max-width: 1100px) {
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 @media (max-width: 640px) {
   .options {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
 }
 </style>

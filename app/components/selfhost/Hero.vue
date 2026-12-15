@@ -1,28 +1,28 @@
 <script setup lang="ts">
-const compose = `services:
-  opendrm:
-    image: ${DOCKER_IMAGE}:0.3
-    ports: ["8080:8080"]
-    environment:
-      OPENDRM_DATABASE_URL: postgres://…
-      OPENDRM_KMS: aws-kms://alias/opendrm
-    volumes: ["./data:/data"]
-  postgres:
-    image: postgres:17`
+// The "Try it" commands from the product README.
+const commands = [
+  'go build -o bin/opendrm ./cmd/opendrm',
+  'cp opendrm.example.json opendrm.json',
+  'export OPENDRM_TOKEN_SECRET=$(openssl rand -hex 32)',
+  '',
+  'bin/opendrm keys create -title ip-c3 -track sd -policy paid-members',
+  'bin/opendrm serve',
+].join('\n')
 </script>
 
 <template>
   <section class="selfhost-hero section">
     <div class="copy">
       <p class="eyebrow">Self-hosting</p>
-      <h1 class="headline">Running in 5 minutes. Yours forever.</h1>
+      <h1 class="headline">Build it from source. Run it on your server.</h1>
       <p class="lead">
-        No account with us, no phone-home, no license key. If we disappeared tomorrow, your server would keep answering.
+        No account with us and no phone-home: the server makes no outbound calls and checks no license key. If we
+        disappeared tomorrow, your server would keep answering.
       </p>
     </div>
     <figure class="file">
-      <figcaption class="tabs"><span class="tab">compose.yaml</span></figcaption>
-      <pre class="screen">{{ compose }}</pre>
+      <figcaption class="tabs"><span class="tab">terminal</span></figcaption>
+      <pre class="screen">{{ commands }}</pre>
     </figure>
   </section>
 </template>
