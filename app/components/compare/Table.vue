@@ -14,39 +14,51 @@ const columns = [
 const rows: { label: string; cells: [Cell, Cell, Cell] }[] = [
   {
     label: 'Price per license',
-    cells: [{ text: 'None', good: true }, { text: 'Per license or per device' }, { text: 'None' }],
+    cells: [{ text: 'None', good: true }, { text: 'Often per license or per device' }, { text: 'None' }],
   },
   {
-    label: 'Time to first protected play',
-    cells: [{ text: 'An afternoon, after credentials' }, { text: 'An afternoon' }, { text: 'Months' }],
+    label: 'Getting to a protected play',
+    cells: [
+      { text: 'Build from source; a test license takes a few commands. No packager yet: encrypting video with an openDRM-held key needs your own code' },
+      { text: 'Depends on the vendor' },
+      { text: 'Depends on your team' },
+    ],
   },
   {
     label: 'Who holds the content keys',
-    cells: [{ text: 'You, in your KMS', good: true }, { text: 'The vendor' }, { text: 'You' }],
+    cells: [{ text: 'You, wrapped by a local master key file', good: true }, { text: 'Usually the vendor' }, { text: 'You' }],
   },
   {
-    label: 'Viewer data leaves your cloud',
-    cells: [{ text: 'Never', good: true }, { text: 'On every license request' }, { text: 'Never' }],
+    label: 'Where license requests go',
+    cells: [{ text: 'Your server', good: true }, { text: "The vendor's servers" }, { text: 'Your server' }],
   },
   {
-    label: 'Widevine, FairPlay, PlayReady',
-    cells: [{ text: 'All three, your credentials' }, { text: 'All three, vendor credentials' }, { text: 'One at a time' }],
+    label: 'DRM systems',
+    cells: [
+      { text: 'ClearKey and HLS AES-128 today (software only). Widevine and FairPlay planned · phase 3' },
+      { text: 'Varies by vendor' },
+      { text: 'Whatever you implement' },
+    ],
   },
   {
-    label: 'Policies, sessions, revocation',
-    cells: [{ text: 'Built in' }, { text: 'Varies by plan' }, { text: 'You write them' }],
+    label: 'Policies and stream limits',
+    cells: [
+      { text: 'Built in: required claims, token age, streams at once, blocked countries. No device revocation yet' },
+      { text: 'Varies by vendor' },
+      { text: 'You write them' },
+    ],
   },
   {
     label: 'Who runs the servers',
     cells: [{ text: 'You' }, { text: 'The vendor', good: true }, { text: 'You' }],
   },
   {
-    label: 'Support SLA',
-    cells: [{ text: 'Community, or paid plan' }, { text: 'Included', good: true }, { text: 'Your team' }],
+    label: 'Support',
+    cells: [{ text: 'GitHub issues. No paid support or SLA' }, { text: 'Depends on the contract' }, { text: 'Your team' }],
   },
   {
-    label: 'Leave any time',
-    cells: [{ text: 'Export keys as CPIX', good: true }, { text: 'Re-encrypt your library' }, { text: '—' }],
+    label: 'Taking your keys elsewhere',
+    cells: [{ text: 'No key export yet' }, { text: 'Depends on the vendor' }, { text: 'Your keys, your format' }],
   },
 ]
 </script>

@@ -2,8 +2,10 @@
   <aside class="compare-note boxed" aria-labelledby="compare-note-title">
     <h2 id="compare-note-title" class="note-title">When a hosted vendor is the better choice</h2>
     <p class="note-body">
-      If you have no one to run a server, need a 24/7 support contract on day one, or your studio contracts name a
-      specific certified vendor, a hosted service is simpler. openDRM is for teams who would rather own the stack.
+      If you need Widevine or FairPlay today, or your content contracts require hardware-backed DRM, openDRM can't
+      do that yet: it issues software keys only (ClearKey and HLS AES-128), and Widevine and FairPlay are planned for
+      phase 3. A hosted service is also simpler if you have no one to run a server or you need a support contract.
+      openDRM is for teams who would rather own the stack, and for content where software protection is enough.
     </p>
   </aside>
 </template>
