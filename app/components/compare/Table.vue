@@ -150,6 +150,8 @@ tbody tr + tr > * {
 
 tbody th,
 tbody td {
+  /* Design rows are 56px apart (18 + 18 + 18 + 1px rule, plus a 1px inline-box strut in Paper). */
+  padding-bottom: 19px;
   color: var(--color-ink);
   font-size: 15px;
   line-height: 18px;
