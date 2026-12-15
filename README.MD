@@ -1,6 +1,6 @@
 # openDRM website
 
-Source for the openDRM marketing site, built with [Nuxt](https://nuxt.com). The documentation is not in this repository.
+Source for the openDRM marketing site and its documentation (`/docs`), built with [Nuxt](https://nuxt.com). Docs pages are plain HTML in `app/data/docs/`.
 
 openDRM is a self-hosted DRM license server, key store and policy engine. Phase 1 serves ClearKey licenses (the W3C EME exchange) and HLS AES-128 keys to players that present a playback token your backend signed. Widevine and FairPlay are on the roadmap; there is no packager yet. The product itself lives in [opendrm-org/opendrm](https://github.com/opendrm-org/opendrm).
 
