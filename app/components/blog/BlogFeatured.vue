@@ -11,14 +11,12 @@ defineProps<{ post: BlogPost }>()
         <BlogCover :cover="post.cover" class="blog-featured-cover" />
       </NuxtLink>
       <div class="blog-featured-text">
-        <p class="blog-featured-meta">{{ categoryLabels[post.category] }} · {{ post.readMinutes }} min read</p>
+        <p class="blog-featured-meta">{{ categoryLabels[post.category] }}</p>
         <h2 class="blog-featured-title">
           <NuxtLink :to="`/blog/${post.slug}`">{{ post.title }}</NuxtLink>
         </h2>
         <p class="blog-featured-excerpt">{{ post.excerpt }}</p>
-        <p class="blog-featured-byline">
-          {{ post.author }} · <time :datetime="post.date">{{ post.dateLabel }}</time>
-        </p>
+        <p class="blog-featured-byline">{{ post.author }}</p>
       </div>
     </article>
   </section>

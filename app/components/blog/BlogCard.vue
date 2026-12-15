@@ -9,12 +9,11 @@ defineProps<{ post: BlogPost }>()
     <NuxtLink :to="`/blog/${post.slug}`" tabindex="-1" aria-hidden="true">
       <BlogCover :cover="post.cover" class="blog-card-cover" />
     </NuxtLink>
-    <p class="blog-card-meta">{{ categoryLabels[post.category] }} · {{ post.readMinutes }} min</p>
+    <p class="blog-card-meta">{{ categoryLabels[post.category] }}</p>
     <h3 class="blog-card-title">
       <NuxtLink :to="`/blog/${post.slug}`">{{ post.title }}</NuxtLink>
     </h3>
     <p class="blog-card-excerpt">{{ post.excerpt }}</p>
-    <time :datetime="post.date" class="blog-card-date">{{ post.dateLabel }}</time>
   </article>
 </template>
 
@@ -56,11 +55,5 @@ defineProps<{ post: BlogPost }>()
   color: var(--color-ink-muted);
   font-size: 15px;
   line-height: 23px;
-}
-
-.blog-card-date {
-  color: var(--color-ink-muted);
-  font-size: 13px;
-  line-height: 16px;
 }
 </style>

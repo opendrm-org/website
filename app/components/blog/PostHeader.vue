@@ -16,9 +16,6 @@ defineProps<{ post: BlogPost }>()
         <span class="post-header-avatar" aria-hidden="true">{{ post.author.charAt(0) }}</span>
         <div class="post-header-who">
           <span class="post-header-author">{{ post.author }}</span>
-          <span class="post-header-meta">
-            <time :datetime="post.date">{{ post.dateLabel }}</time> · {{ post.readMinutes }} min read
-          </span>
         </div>
       </div>
     </div>
@@ -101,12 +98,6 @@ defineProps<{ post: BlogPost }>()
   font-size: 15px;
   font-weight: 600;
   line-height: 18px;
-}
-
-.post-header-meta {
-  color: var(--color-ink-muted);
-  font-size: 13px;
-  line-height: 16px;
 }
 
 @media (max-width: 640px) {

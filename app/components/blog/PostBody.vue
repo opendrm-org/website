@@ -4,11 +4,11 @@ import type { BlogPost } from '~/data/blog'
 const props = defineProps<{ post: BlogPost }>()
 
 // "On this page": highlight the section currently in view.
-const activeId = ref(props.post.toc?.find((t) => t.id)?.id)
+const activeId = ref(props.post.toc?.[0]?.id)
 let observer: IntersectionObserver | undefined
 
 onMounted(() => {
-  const ids = (props.post.toc ?? []).flatMap((t) => (t.id ? [t.id] : []))
+  const ids = (props.post.toc ?? []).map((t) => t.id)
   const targets = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
   if (!targets.length) return
   observer = new IntersectionObserver(
@@ -29,16 +29,13 @@ onBeforeUnmount(() => observer?.disconnect())
     <nav v-if="post.toc" class="post-toc" aria-labelledby="post-toc-title">
       <p id="post-toc-title" class="post-toc-title">On this page</p>
       <ul class="post-toc-list">
-        <li v-for="item in post.toc" :key="item.label">
+        <li v-for="item in post.toc" :key="item.id">
           <a
-            v-if="item.id"
             :href="`#${item.id}`"
             class="post-toc-item"
             :class="{ active: activeId === item.id }"
             :aria-current="activeId === item.id ? 'location' : undefined"
           >{{ item.label }}</a>
-          <!-- TODO: not in design — section has no body copy, so no anchor target. -->
-          <span v-else class="post-toc-item">{{ item.label }}</span>
         </li>
       </ul>
     </nav>
