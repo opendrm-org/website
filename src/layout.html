@@ -7,22 +7,24 @@
 <meta name="description" content="{{description}}">
 {{canonical}}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/barlow-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/barlow-condensed-700.woff2">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/">openDRM</a>
+    <a class="brand" href="/"><span class="brand-open">open</span><span class="brand-drm">DRM</span></a>
     <nav aria-label="Main">
       <a href="/docs/"{{docsActive}}>Docs</a>
       <a href="/docs/quickstart/">Quickstart</a>
       <a href="/docs/limitations/">Limitations</a>
-      <a href="https://github.com/opendrm-org/opendrm">GitHub</a>
+      <a class="gh" href="https://github.com/opendrm-org/opendrm">GitHub</a>
     </nav>
   </div>
 </header>
-<div class="wrap {{layoutClass}}">
+<div class="{{layoutClass}}">
 {{nav}}
 <main id="main">
 {{body}}

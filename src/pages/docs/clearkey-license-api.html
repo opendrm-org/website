@@ -8,25 +8,25 @@ section: docs
 <p class="lede"><code>POST /v1/license/clearkey</code> implements the W3C EME ClearKey license exchange behind openDRM's authorisation checks. Route: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L44">internal/license/license.go:44</a>. Handler: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L178-L228">internal/license/license.go:178-228</a>.</p>
 
 <h2 id="request">Request</h2>
-<table>
+<div class="table-wrap"><table>
 <tr><th>Part</th><th>Details</th></tr>
 <tr><td>Method and path</td><td><code>POST /v1/license/clearkey</code></td></tr>
 <tr><td>Authentication</td><td>A playback token in <code>Authorization: Bearer &lt;token&gt;</code>. The server also accepts a <code>token</code> query parameter (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L168-L176">internal/license/license.go:168-176</a>). See <a href="/docs/tokens-and-policies/#token">Tokens</a>.</td></tr>
 <tr><td>Body</td><td>JSON, at most 64 KiB (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L39">internal/license/license.go:39</a>): <code>{"kids": ["&lt;key id&gt;", ...], "type": "temporary"}</code></td></tr>
 <tr><td><code>kids</code></td><td>Required, at least one. Each is a UUID, 32 hex characters, or base64url (padded or not) of a 16-byte key ID (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/store.go#L33-L49">internal/keystore/store.go:33-49</a>).</td></tr>
 <tr><td><code>type</code></td><td>Optional. Echoed back in the response; defaults to <code>temporary</code>. The server does not validate or act on it (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L215-L221">internal/license/license.go:215-221</a>).</td></tr>
-</table>
+</table></div>
 <p>All requested keys must belong to the title named in the token.</p>
 
 <h2 id="response">Response</h2>
 <p>On success: HTTP 200, <code>Content-Type: application/json</code>, <code>Cache-Control: no-store</code>.</p>
-<table>
+<div class="table-wrap"><table>
 <tr><th>Field</th><th>Meaning</th></tr>
 <tr><td><code>keys[].kty</code></td><td>Always <code>oct</code></td></tr>
 <tr><td><code>keys[].kid</code></td><td>Key ID, base64url without padding</td></tr>
 <tr><td><code>keys[].k</code></td><td>The 16-byte content key, base64url without padding</td></tr>
 <tr><td><code>type</code></td><td>The request's <code>type</code>, or <code>temporary</code></td></tr>
-</table>
+</table></div>
 <p><strong>Hardware-only keys are omitted</strong> from <code>keys</code> without an error, so the player can fall back to the renditions it has keys for. If every requested key is hardware-only, the response is a 403 <code>security_level</code> instead (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L140-L152">internal/license/license.go:140-152</a>).</p>
 
 <h2 id="examples">Examples</h2>
@@ -67,7 +67,7 @@ HTTP/1.1 400 Bad Request
 {"granted":false,"message":"Expected a ClearKey license request with at least one key id.","reason":"bad_request"}</code></pre>
 <h3 id="errors">Errors</h3>
 <p>A refused request returns JSON with <code>granted: false</code>, a machine-readable <code>reason</code>, a <code>message</code> written for the viewer, and sometimes a <code>detail</code> object (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L249-L260">internal/license/license.go:249-260</a>; messages in <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/policy/policy.go#L22-L32">internal/policy/policy.go:22-32</a>).</p>
-<table>
+<div class="table-wrap"><table>
 <tr><th>HTTP</th><th><code>reason</code></th><th>When</th><th>Source</th></tr>
 <tr><td>400</td><td><code>bad_request</code></td><td>Body is not valid JSON or has no <code>kids</code>; a key ID cannot be parsed; (HLS) the path key ID cannot be parsed</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L190-L200">internal/license/license.go:190-200</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L232-L236">internal/license/license.go:232-236</a></td></tr>
 <tr><td>401</td><td><code>invalid_token</code></td><td>Token missing, malformed, wrongly signed, not HS256, missing required claims, or issued in the future</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L77-L79">internal/license/license.go:77-79</a>, <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/token/token.go#L63-L118">internal/token/token.go:63-118</a></td></tr>
@@ -79,7 +79,7 @@ HTTP/1.1 400 Bad Request
 <tr><td>403</td><td><code>concurrency</code></td><td>The account is already streaming on <code>max_streams</code> other devices</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L154-L165">internal/license/license.go:154-165</a></td></tr>
 <tr><td>404</td><td><code>unknown_key</code></td><td>No content key with that ID</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L87-L89">internal/license/license.go:87-89</a></td></tr>
 <tr><td>500</td><td><code>internal_error</code></td><td>Key lookup failed, or the key names a policy that is not in the config</td><td><a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L90-L103">internal/license/license.go:90-103</a></td></tr>
-</table>
+</table></div>
 
 <h2 id="cors">Browser access (CORS)</h2>
 <p>If the request has an <code>Origin</code> header that matches an entry in <code>allowed_origins</code> (or the list contains <code>"*"</code>), the server answers with <code>Access-Control-Allow-Origin</code> for that origin and allows the <code>Authorization</code> and <code>Content-Type</code> headers and the <code>GET, POST, OPTIONS</code> methods. Other origins get no CORS headers. Every <code>OPTIONS</code> request is answered with 204, whatever its origin (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L268-L293">internal/license/license.go:268-293</a>).</p>
