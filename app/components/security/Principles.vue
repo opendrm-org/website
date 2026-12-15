@@ -4,11 +4,26 @@ const principles = [
     title: 'Keys sealed at rest',
     body: "AES-256-GCM envelope encryption. The key ID is bound in, so a sealed key can't be swapped for another.",
   },
-  { title: 'Master key in your KMS', body: 'openDRM asks the KMS to unwrap. The master key never sits on disk.' },
-  { title: 'Short-lived tokens', body: 'Playback tokens expire in seconds and are bound to one title and one user.' },
-  { title: 'Hardware where it counts', body: 'Require Widevine L1, FairPlay or PlayReady SL3000 for HD and 4K.' },
-  { title: 'Every admin action logged', body: 'Audit log for key exports, policy edits, revocations and sign-ins.' },
-  { title: 'Signed releases', body: 'Container images signed with Sigstore, with an SBOM for every release.' },
+  {
+    title: 'Master key on your server',
+    body: "A local file, data/master.key, created with 0600 permissions on first use. openDRM never sends it anywhere. Back it up: without it, content keys can't be recovered.",
+  },
+  {
+    title: 'Short-lived tokens',
+    body: 'HS256 only. Every token names one user and one title and carries an issue time and expiry. The Python helper defaults to 60 seconds, and a policy can cap token age.',
+  },
+  {
+    title: 'Hardware-only keys',
+    body: 'Mark a key -hardware, say the 1080p track, and it is never released to ClearKey or HLS AES-128. openDRM has no hardware DRM yet, so today nobody receives those keys.',
+  },
+  {
+    title: 'Every decision logged',
+    body: 'Each grant and denial is a JSON line on stdout with its reason. There is no admin API yet, so no admin actions to log: keys and policies change through the CLI and opendrm.json.',
+  },
+  {
+    title: 'No releases yet',
+    body: `Version ${VERSION} has no tagged releases or prebuilt binaries. You build it from source you can read.`,
+  },
 ]
 </script>
 

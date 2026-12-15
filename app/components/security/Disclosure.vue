@@ -1,15 +1,10 @@
-<script setup lang="ts">
-// Private reports go through the repo's GitHub security advisories.
-const reportUrl = `${GITHUB_REPO}/security/advisories/new`
-</script>
-
 <template>
   <section id="disclosure" class="disclosure boxed">
     <div class="copy">
       <h2 class="title">Found a vulnerability?</h2>
-      <p class="body">Report it privately through GitHub security advisories. We reply within 72 hours.</p>
+      <p class="body">Report it privately through GitHub's private vulnerability reporting on the openDRM repository.</p>
     </div>
-    <a :href="reportUrl" class="btn">Report a vulnerability</a>
+    <a :href="SECURITY_REPORT_URL" class="btn">Report a vulnerability</a>
   </section>
 </template>
 

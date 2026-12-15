@@ -3,8 +3,9 @@
     <p class="eyebrow tag">Security</p>
     <h1 class="headline">Open code. Closed keys.</h1>
     <p class="lead">
-      Public code doesn't weaken DRM. The protection lives in the device's hardware and in your keys. Our code is public
-      so you can check exactly how those keys are handled.
+      Public code doesn't weaken DRM: the protection lives in your keys and in who gets them. Phase 1 is software
+      protection (ClearKey and HLS AES-128), so a viewer's device can read the key it is given. Hardware DRM, through
+      Widevine and FairPlay, is planned for phase 3. Our code is public so you can check exactly how keys are handled.
     </p>
   </section>
 </template>
