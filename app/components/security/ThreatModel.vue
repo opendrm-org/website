@@ -153,4 +153,25 @@ td.no {
     align-self: stretch;
   }
 }
+
+/* Phones: two columns still fit, so drop the minimum width and narrow the padding. */
+@media (max-width: 560px) {
+  .table {
+    min-width: 0;
+  }
+
+  .table th:first-child {
+    padding-left: 14px;
+    padding-right: 12px;
+  }
+
+  .table td,
+  .table .by-col {
+    padding-right: 14px;
+  }
+
+  .by-col {
+    width: 42%;
+  }
+}
 </style>

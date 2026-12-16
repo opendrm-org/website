@@ -82,6 +82,7 @@ const rows: { label: string; cells: [Cell, Cell, Cell] }[] = [
             v-for="(cell, i) in row.cells"
             :key="i"
             :class="{ ours: i === 0, strong: i === 0 || cell.good, good: cell.good }"
+            :data-label="columns[i]!.name"
           >
             {{ cell.text }}
           </td>
@@ -187,5 +188,64 @@ tbody td.strong {
 
 tbody td.good {
   color: var(--color-granted);
+}
+
+/* Phones: one card per question, each answer labelled with its column name. */
+@media (max-width: 760px) {
+  .compare-wrap {
+    overflow-x: visible;
+  }
+
+  .compare-table,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+
+  .compare-table thead {
+    display: none;
+  }
+
+  tr > :nth-child(n + 3) {
+    border-left: 0;
+  }
+
+  tbody tr + tr > * {
+    border-top: 0;
+  }
+
+  tbody tr + tr {
+    border-top: 2px solid var(--color-ink);
+  }
+
+  tbody th {
+    padding: 16px 16px 10px;
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  tbody td {
+    padding: 10px 16px;
+    border-top: 1px solid var(--color-rule);
+    line-height: 20px;
+  }
+
+  tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
+  tbody td.ours::before {
+    color: var(--color-ink);
+  }
 }
 </style>

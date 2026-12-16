@@ -113,6 +113,8 @@ const rows = [
 }
 
 .pill-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--color-signal);
@@ -358,9 +360,62 @@ const rows = [
 }
 
 @media (max-width: 640px) {
+  .hero {
+    gap: 40px;
+    padding-top: 48px;
+    padding-bottom: 56px;
+  }
+
+  .copy {
+    gap: 24px;
+  }
+
   .headline {
-    font-size: 72px;
-    line-height: 68px;
+    font-size: 64px;
+    line-height: 60px;
+  }
+
+  .lead {
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .lead br {
+    display: none;
+  }
+
+  .cmd {
+    height: auto;
+    min-height: 52px;
+    padding-block: 10px;
+    text-align: left;
+  }
+
+  .facts {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 0;
+  }
+
+  .sep {
+    display: none;
+  }
+
+  .body {
+    padding: 16px;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .headline {
+    font-size: 56px;
+    line-height: 54px;
   }
 }
 

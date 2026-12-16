@@ -98,6 +98,30 @@ const links = computed(() => [
   font-weight: 600;
 }
 
+@media (max-width: 720px) {
+  .docs-header {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .left {
+    gap: 8px;
+  }
+
+  .brand {
+    padding-inline: 0;
+  }
+
+  .right {
+    gap: 14px;
+  }
+
+  .version,
+  .home-link {
+    display: none;
+  }
+}
+
 .version {
   padding: 4px 8px;
   border: 1px solid var(--color-rule);

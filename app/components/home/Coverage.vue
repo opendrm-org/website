@@ -7,6 +7,8 @@ const rows: { device: string; clearkey: string | null; hls: string | null }[] = 
   { device: 'Safari, iOS', clearkey: null, hls: 'Software' },
 ]
 const systems = ['clearkey', 'hls'] as const
+// Column names, repeated on each cell so phones can show the table as stacked cards.
+const labels = { clearkey: 'ClearKey · W3C EME', hls: 'HLS AES-128' } as const
 </script>
 
 <template>
@@ -31,10 +33,10 @@ const systems = ['clearkey', 'hls'] as const
         <tbody>
           <tr v-for="row in rows" :key="row.device">
             <th scope="row" class="device-col">{{ row.device }}</th>
-            <td v-for="s in systems" :key="s" :class="row[s] ? 'yes' : 'no'">
+            <td v-for="s in systems" :key="s" :class="row[s] ? 'yes' : 'no'" :data-label="labels[s]">
               {{ row[s] ? `✔ ${row[s]}` : '—' }}
             </td>
-            <td class="no">Planned · phase 3</td>
+            <td class="no" data-label="Widevine / FairPlay">Planned · phase 3</td>
           </tr>
         </tbody>
       </table>
@@ -156,6 +158,71 @@ td.no {
 
   .aside {
     width: auto;
+  }
+}
+
+/* Phones: one card per device, each cell labelled with its column name. */
+@media (max-width: 640px) {
+  .coverage {
+    padding-block: 56px;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .matrix,
+  .matrix tbody,
+  .matrix tr,
+  .matrix th,
+  .matrix td {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+
+  .matrix thead {
+    display: none;
+  }
+
+  .matrix tbody tr {
+    padding: 16px 20px;
+  }
+
+  .matrix tbody tr + tr {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .matrix tbody tr + tr > * {
+    border-top: 0;
+  }
+
+  .matrix th,
+  .matrix td,
+  .matrix th:first-child,
+  .matrix td:first-child,
+  .matrix th:last-child,
+  .matrix td:last-child {
+    padding: 0;
+  }
+
+  .matrix tbody th {
+    padding-bottom: 8px;
+    font-size: 17px;
+    line-height: 22px;
+  }
+
+  .matrix td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 5px;
+  }
+
+  .matrix td::before {
+    content: attr(data-label);
+    color: var(--color-ink-muted);
+    font-weight: 400;
   }
 }
 </style>

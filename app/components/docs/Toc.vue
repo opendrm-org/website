@@ -91,6 +91,12 @@ watch(
   border-top: 1px solid var(--color-rule);
 }
 
+@media (max-width: 1200px) {
+  .docs-toc {
+    display: none;
+  }
+}
+
 .edit.alone {
   padding-top: 0;
   border-top: 0;

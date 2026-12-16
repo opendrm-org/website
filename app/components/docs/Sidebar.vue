@@ -81,4 +81,30 @@ const current = computed(() => route.path.replace(/\/$/, '') || '/docs')
 .item.active:hover {
   text-decoration: none;
 }
+
+/* Phones and small tablets: the sidebar sits above the article as a compact link list. */
+@media (max-width: 860px) {
+  .docs-sidebar {
+    position: static;
+    align-self: stretch;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    width: auto;
+    min-height: 0;
+    padding: 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-panel);
+  }
+
+  .group {
+    gap: 6px;
+  }
+
+  .item.active {
+    margin-left: -8px;
+    padding: 4px 8px;
+  }
+}
 </style>
