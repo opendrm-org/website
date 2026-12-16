@@ -84,7 +84,9 @@ body {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: "anywhere" lets flex items shrink to one character wide
+     (the logo and pill stacked letter by letter on phones). */
+  overflow-wrap: break-word;
 }
 
 h1,
