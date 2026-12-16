@@ -32,9 +32,8 @@ const rows = [
       </NuxtLink>
       <h1 class="headline">DRM without<br />the toll.</h1>
       <p class="lead">
-        The source-available license server and key store for video. Phase 1 serves ClearKey licenses and HLS AES-128
-        keys behind tokens your backend signs; Widevine and FairPlay are planned for phase 3. Run it on your own
-        servers. Pay nobody per device, per license or per viewer.
+        Self-hosted DRM licensing for video.<br />
+        Your servers, your keys, no <span class="nowrap">per-viewer</span> fees.
       </p>
       <div class="ctas">
         <NuxtLink to="/self-hosting" class="btn-deploy">Run it yourself</NuxtLink>
@@ -363,5 +362,9 @@ const rows = [
     font-size: 72px;
     line-height: 68px;
   }
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 </style>
