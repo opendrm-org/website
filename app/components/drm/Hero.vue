@@ -6,7 +6,7 @@
     </div>
     <p class="lead">
       Google and Apple run the DRM built into their devices, and each streaming service applies for its own credentials.
-      openDRM's Widevine and FairPlay backends are planned for phase 3. Today it serves ClearKey and HLS AES-128, which
+      openDRM's Widevine and FairPlay backends are planned. Today it serves ClearKey and HLS AES-128, which
       need no agreement with anyone.
     </p>
   </section>

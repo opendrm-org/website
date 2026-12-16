@@ -23,7 +23,7 @@ const categories: Category[] = [
       },
       {
         q: 'What do Google and Apple charge?',
-        a: 'Widevine has no fee, but your company signs a license agreement with Google. FairPlay is included in the Apple Developer Program (US$99/yr), and the Account Holder of that account applies. openDRM does not use either yet: Widevine and FairPlay backends are planned for phase 3.',
+        a: 'Widevine has no fee, but your company signs a license agreement with Google. FairPlay is included in the Apple Developer Program (US$99/yr), and the Account Holder of that account applies. openDRM does not use either yet: Widevine and FairPlay backends are planned.',
       },
       {
         q: 'Can I use openDRM in a commercial product?',
@@ -31,7 +31,7 @@ const categories: Category[] = [
       },
       {
         q: 'Can I move from my current vendor without re-encoding?',
-        a: 'Not today. openDRM cannot import keys from another system, and it does not encrypt video yet. Content has to be encrypted with keys openDRM holds, which for now means your own code against the key store. The packager is planned for phase 2.',
+        a: 'Not today. openDRM cannot import keys from another system, and it does not encrypt video yet. Content has to be encrypted with keys openDRM holds, which for now means your own code against the key store.',
       },
     ],
   },
@@ -41,7 +41,7 @@ const categories: Category[] = [
     items: [
       {
         q: 'Can DRM with public source code actually be secure?',
-        a: 'The secrets are your master key, your token secret and your content keys, not the code. But phase 1 is software protection: ClearKey and HLS AES-128 hand the device a key it can read. That stops casual downloading and link sharing, not a determined attacker. Hardware protection arrives with Widevine and FairPlay, planned for phase 3.',
+        a: 'The secrets are your master key, your token secret and your content keys, not the code. But phase 1 is software protection: ClearKey and HLS AES-128 hand the device a key it can read. That stops casual downloading and link sharing, not a determined attacker. Hardware protection arrives with Widevine and FairPlay.',
       },
       {
         q: 'Where are my content keys stored?',
@@ -103,7 +103,7 @@ const categories: Category[] = [
       },
       {
         q: 'Why does my 1080p track not play?',
-        a: 'Keys created with -hardware are never released to ClearKey or HLS AES-128. No hardware DRM system exists in openDRM yet, so nobody receives those keys today. For ClearKey the license leaves them out, so the player sticks to the tracks it has keys for. Widevine and FairPlay are planned for phase 3.',
+        a: 'Keys created with -hardware are never released to ClearKey or HLS AES-128. No hardware DRM system exists in openDRM yet, so nobody receives those keys today. For ClearKey the license leaves them out, so the player sticks to the tracks it has keys for.',
       },
       {
         q: 'What does a refused request look like?',
