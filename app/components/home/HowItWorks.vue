@@ -2,7 +2,7 @@
 const steps = [
   {
     title: 'Create keys',
-    body: 'One content key per title and track, each tied to a policy and wrapped with AES-256-GCM under a master key on your server. openDRM does not encrypt the video itself yet: the packager is planned for phase 2.',
+    body: 'One content key per title and track, each tied to a policy and wrapped with AES-256-GCM under a master key on your server. openDRM does not encrypt the video itself yet.',
     code: 'bin/opendrm keys create -title ip-c3 -track sd -policy paid-members',
   },
   {
@@ -26,8 +26,7 @@ const steps = [
         <h2 class="h-section title">Three steps from a key to a license.</h2>
       </div>
       <p class="aside">
-        openDRM sits beside your app and answers license and key requests. Until the packager lands in phase 2,
-        encrypting your video with those keys takes your own code against the key store.
+        openDRM sits beside your app and answers license and key requests. Encrypting your video with those keys takes your own code against the key store.
       </p>
     </div>
     <ol class="steps">
