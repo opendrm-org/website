@@ -49,6 +49,7 @@ withDefaults(
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -83,6 +84,17 @@ withDefaults(
   .title {
     font-size: 48px;
     line-height: 50px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cta {
+    padding-block: 48px;
+  }
+
+  .title {
+    font-size: 40px;
+    line-height: 42px;
   }
 }
 </style>

@@ -46,6 +46,7 @@ const height = (pct: number) => (pct > 0 ? `${Math.min(100, Math.max(MIN_BAR, pc
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 24px;

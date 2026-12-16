@@ -44,7 +44,7 @@
   flex-direction: column;
   flex-shrink: 0;
   gap: 16px;
-  width: 320px;
+  width: min(320px, 100%);
 }
 
 .brand-link {
@@ -110,6 +110,14 @@
   .columns {
     flex-wrap: wrap;
     gap: 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
   }
 }
 </style>

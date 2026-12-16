@@ -5,13 +5,21 @@ import type { BlogCover } from '~/data/blog'
 // 420px cover on the post page (designed only for "$0.00": 64px → 180/216).
 const props = defineProps<{ cover: BlogCover; hero?: boolean }>()
 
+// On narrow screens the type is capped by the cover width (cqi) so the text never clips:
+// the cap assumes about 0.5em per character (0.62em for mono) and keeps ~20% margin.
+function fitted(px: number, c: BlogCover) {
+  const longest = Math.max(...c.text.split("\n").map((l) => l.length), 1)
+  const cap = Math.round(80 / (longest * (c.font === "mono" ? 0.62 : 0.5)))
+  return `min(${px}px, ${cap}cqi)`
+}
+
 const textStyle = computed(() => {
   const c = props.cover
   if (props.hero && !c.sub) {
     const size = Math.round((c.size * 180) / 64)
-    return { color: c.color, fontSize: `${size}px`, lineHeight: `${Math.round(size * 1.2)}px` }
+    return { color: c.color, fontSize: fitted(size, c), lineHeight: "1.2" }
   }
-  return { color: c.color, fontSize: `${c.size}px`, lineHeight: `${c.lineHeight}px` }
+  return { color: c.color, fontSize: fitted(c.size, c), lineHeight: `${c.lineHeight / c.size}` }
 })
 </script>
 
@@ -29,6 +37,7 @@ const textStyle = computed(() => {
   justify-content: center;
   border-radius: 2px;
   overflow: hidden;
+  container-type: inline-size;
 }
 
 .blog-cover.poster {
