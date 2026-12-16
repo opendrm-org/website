@@ -260,4 +260,13 @@ function onClick(event: MouseEvent) {
 .docs-prose :deep(td code) {
   white-space: normal;
 }
+
+/* Phones: narrower cells so most tables fit; any that still don't scroll inside .table-wrap. */
+@media (max-width: 640px) {
+  .docs-prose :deep(th),
+  .docs-prose :deep(td) {
+    min-width: 7em;
+    padding: 9px 12px;
+  }
+}
 </style>

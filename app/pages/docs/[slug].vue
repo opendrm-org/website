@@ -44,6 +44,16 @@ useHead(() => ({
   padding: 40px 56px 80px;
 }
 
+@media (max-width: 860px) {
+  .docs-body {
+    flex-direction: column;
+  }
+
+  .article {
+    padding: 28px 20px 56px;
+  }
+}
+
 .crumb {
   margin-bottom: 20px;
   color: var(--color-ink-muted);
