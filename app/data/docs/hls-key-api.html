@@ -1,0 +1,40 @@
+<h1>HLS key API</h1>
+<p class="lede"><code>GET /v1/hls-key/{kid}</code> returns the raw 16-byte AES-128 key for an HLS <code>EXT-X-KEY</code> URI. Route: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L45">internal/license/license.go:45</a>. Handler: <a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L230-L247">internal/license/license.go:230-247</a>.</p>
+
+<h2 id="request">Request</h2>
+<div class="table-wrap"><table>
+<tr><th>Part</th><th>Details</th></tr>
+<tr><td>Method and path</td><td><code>GET /v1/hls-key/{kid}</code></td></tr>
+<tr><td><code>{kid}</code></td><td>One key ID: a UUID, 32 hex characters, or base64url (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/store.go#L33-L49">internal/keystore/store.go:33-49</a>). One key per request.</td></tr>
+<tr><td>Authentication</td><td>A playback token, either as <code>Authorization: Bearer &lt;token&gt;</code> or as a <code>token</code> query parameter. The query form exists for players that cannot set headers on key requests (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L168-L176">internal/license/license.go:168-176</a>). A token in a URL can end up in proxy and CDN logs, so keep tokens short-lived.</td></tr>
+</table></div>
+
+<h2 id="response">Response</h2>
+<p>On success: HTTP 200, <code>Content-Type: application/octet-stream</code>, <code>Cache-Control: no-store</code>, and a body of exactly 16 bytes, the key itself (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L242-L246">internal/license/license.go:242-246</a>).</p>
+<p>Refusals use the same JSON error body and reasons as the <a href="/docs/clearkey-license-api#errors">ClearKey API</a>. A key flagged hardware-only is never released here: the answer is 403 <code>security_level</code>.</p>
+
+<h2 id="examples">Examples</h2>
+<p>From a local run at the documented commit.</p>
+<h3>Playlist line</h3>
+<pre><code>#EXT-X-KEY:METHOD=AES-128,URI="https://drm.example.com/v1/hls-key/f799c308-89f1-dae1-a488-751fd9969ef9?token=&lt;playback token&gt;"</code></pre>
+<h3>Fetching a key with a query-string token</h3>
+<pre><code>curl -s -o key.bin -w "%{http_code} %{size_download} bytes %{content_type}\n" \
+  "localhost:8080/v1/hls-key/&lt;kid&gt;?token=$TOKEN"</code></pre>
+<pre><code>200 16 bytes application/octet-stream</code></pre>
+<h3>Denied: hardware-only key</h3>
+<pre><code>HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"detail":{"hardware_only_keys":1},"granted":false,"message":"This device can't play this quality securely.","reason":"security_level"}</code></pre>
+<h3>Denied: malformed key ID</h3>
+<pre><code>HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"granted":false,"message":"invalid key id \"nope\"","reason":"bad_request"}</code></pre>
+
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The key is sent as plain bytes over whatever transport you put in front of openDRM. The server itself speaks HTTP only, so terminate TLS in front of it. See <a href="/docs/limitations">Limitations</a>.</li>
+<li>Granted requests count against <code>max_streams</code> in the same way as ClearKey requests.</li>
+<li>openDRM does not produce HLS playlists or encrypt segments. You supply encrypted content and a playlist that points at this endpoint.</li>
+</ul>

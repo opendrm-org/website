@@ -1,0 +1,62 @@
+<h1>Quickstart</h1>
+<p class="lede">This gets a local server running and requests a license from it. It does not encrypt any video: openDRM has no packager yet (see <a href="/docs/limitations">Limitations</a>).</p>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Go, at the version in <a href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/go.mod#L3">go.mod</a> (<code>go 1.27.4</code> at the documented commit). There are no prebuilt binaries or Docker images.</li>
+<li><code>openssl</code> and <code>curl</code> for the commands below.</li>
+</ul>
+
+<h2 id="build">1. Build</h2>
+<pre><code>git clone https://github.com/opendrm-org/opendrm.git
+cd opendrm
+go build -o bin/opendrm ./cmd/opendrm
+bin/opendrm version</code></pre>
+<p>The last command prints <code>opendrm 0.1.0-dev</code> (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L31">cmd/opendrm/main.go:31</a>).</p>
+
+<h2 id="configure">2. Configure</h2>
+<pre><code>cp opendrm.example.json opendrm.json
+export OPENDRM_TOKEN_SECRET=$(openssl rand -hex 32)</code></pre>
+<p>The token secret is read from the environment variable named by <code>token_secret_env</code> (default <code>OPENDRM_TOKEN_SECRET</code>) and must be at least 32 characters (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/config/config.go#L104-L111">internal/config/config.go:104-111</a>). The example config defines two policies, <code>paid-members</code> and <code>registered-viewers</code>. Edit <code>allowed_origins</code> if a browser player will call the server from another origin. See <a href="/docs/tokens-and-policies#config">Tokens and policies</a>.</p>
+
+<h2 id="keys">3. Create content keys</h2>
+<pre><code>bin/opendrm keys create -title ip-c3 -track sd -policy paid-members
+bin/opendrm keys create -title ip-c3 -track 1080p -policy paid-members -hardware</code></pre>
+<p>Each command prints the key ID (KID) as a UUID. The first run also creates a master key file at <code>data/master.key</code> and tells you to back it up: without it the stored content keys cannot be recovered (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/cmd/opendrm/main.go#L84-L86">cmd/opendrm/main.go:84-86</a>). The <code>-hardware</code> key is only for hardware-backed systems, so ClearKey and HLS AES-128 never receive it.</p>
+<p><code>bin/opendrm keys list</code> shows the keys' metadata and never prints the keys themselves.</p>
+
+<h2 id="serve">4. Run the server</h2>
+<pre><code>bin/opendrm serve</code></pre>
+<p>It listens on <code>:8080</code> by default and logs JSON lines to stdout. Check it with <code>curl localhost:8080/healthz</code>, which returns <code>{"status":"ok"}</code> (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L46-L48">internal/license/license.go:46-48</a>).</p>
+
+<h2 id="token">5. Mint a playback token and ask for a license</h2>
+<p>In a second terminal, with the same <code>OPENDRM_TOKEN_SECRET</code> exported:</p>
+<pre><code>TOKEN=$(bin/opendrm token -user user_1 -title ip-c3 -claim plan=paid)
+
+curl -s -X POST localhost:8080/v1/license/clearkey \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"kids":["&lt;KID printed by keys create&gt;"],"type":"temporary"}'</code></pre>
+<p>A granted response looks like this (sample values; the real <code>k</code> is the 16-byte content key, base64url-encoded):</p>
+<pre><code class="lang-json">{"keys":[{"kty":"oct","kid":"95nDCInx2uGkiHUf2Zae-Q","k":"AAAAAAAAAAAAAAAAAAAAAA"}],"type":"temporary"}</code></pre>
+<p>The <code>kids</code> value may be the UUID that <code>keys create</code> printed, 32 hex characters, or base64url (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/keystore/store.go#L33-L49">internal/keystore/store.go:33-49</a>). The response always uses base64url.</p>
+<p>If you request both keys from step 3 in one call, the response contains only the <code>sd</code> key. The hardware-only key is left out and the call still succeeds (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/72372550da8586a8714e66224ea534d43eddb4a2/internal/license/license.go#L140-L152">internal/license/license.go:140-152</a>).</p>
+
+<h2 id="python">Sign tokens from your backend</h2>
+<p><code>opendrm token</code> is for testing. In production your backend signs tokens. There is a Python helper in <a href="https://github.com/opendrm-org/opendrm-python">opendrm-python</a>. It is not published to PyPI, so install it from the repository:</p>
+<pre><code>pip install git+https://github.com/opendrm-org/opendrm-python</code></pre>
+<pre><code class="lang-python">from opendrm import playback_token
+
+token = playback_token(
+    secret=settings.OPENDRM_TOKEN_SECRET,   # same value as on the server
+    user=request.user.id,
+    title="ip-c3",                          # the -title used with keys create
+    device=request.headers.get("X-Device-Id"),
+    claims={"plan": "paid"},                # whatever your policies check
+)</code></pre>
+<p>Tokens last 60 seconds by default. Mint a new one for each play. Source: <a href="https://github.com/opendrm-org/opendrm-python/blob/main/src/opendrm/__init__.py">src/opendrm/__init__.py</a>. For other languages, sign an HS256 JWT yourself as described in <a href="/docs/tokens-and-policies#token">Tokens and policies</a>; no other SDK exists yet.</p>
+
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="/docs/clearkey-license-api">ClearKey license API</a> and <a href="/docs/hls-key-api">HLS key API</a> for the full request and error reference.</li>
+<li><a href="/docs/limitations">Limitations</a> before you plan a deployment.</li>
+</ul>
