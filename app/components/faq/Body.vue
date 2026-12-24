@@ -23,7 +23,7 @@ const categories: Category[] = [
       },
       {
         q: 'What do Google and Apple charge?',
-        a: 'Widevine has no fee, but your company signs a license agreement with Google. FairPlay is included in the Apple Developer Program (US$99/yr), and the Account Holder of that account applies. openDRM does not use either yet: Widevine and FairPlay backends are planned.',
+        a: 'Widevine has no fee, but whoever runs the license service signs a license agreement with Google: if you self-host, that is your company. FairPlay is included in the Apple Developer Program (US$99/yr), and the Account Holder of that account applies. openDRM does not use either yet: Widevine and FairPlay backends are planned.',
       },
       {
         q: 'Can I use openDRM in a commercial product?',
@@ -63,7 +63,7 @@ const categories: Category[] = [
     items: [
       {
         q: 'Do I need Widevine or FairPlay credentials to start?',
-        a: 'No. Phase 1 serves ClearKey licenses and HLS AES-128 keys, which need no agreements with Google or Apple. You will need your own credentials once the Widevine and FairPlay backends arrive in phase 3. The openDRM project never holds credentials for you: each operator applies for its own.',
+        a: 'No. Phase 1 serves ClearKey licenses and HLS AES-128 keys, which need no agreements with Google or Apple. Once the Widevine and FairPlay backends arrive in phase 3, a self-hosted server needs your own credentials for both: each operator applies for its own, and the openDRM project never holds them for you.',
       },
       {
         q: 'How long do Widevine and FairPlay approvals take?',

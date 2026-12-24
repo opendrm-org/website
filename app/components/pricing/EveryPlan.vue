@@ -6,7 +6,7 @@ const points = [
   },
   {
     lead: 'Your DRM credentials.',
-    body: 'When Widevine and FairPlay arrive (planned · phase 3), the agreements are in your name: Google charges no fee for Widevine, and FairPlay comes with the Apple Developer Program at US$99 a year.',
+    body: 'When Widevine and FairPlay arrive (planned · phase 3), a self-hosted server uses agreements in your name: Google charges no fee for Widevine, and FairPlay comes with the Apple Developer Program at US$99 a year.',
   },
   {
     lead: 'openDRM Cloud is not live yet.',

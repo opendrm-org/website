@@ -5,7 +5,7 @@ import type { FaqItem } from '~/utils/site'
 const items: FaqItem[] = [
   {
     q: "Is it really free? What's the catch?",
-    a: 'Your own organization can self-host it in production for free under the Business Source License 1.1, with no per-play or per-license fees. Hosting it for others, serving more than one tenant, or offering it as a service needs a commercial license. The other catch: phase 1 is software protection only (ClearKey and HLS AES-128). Widevine and FairPlay are planned for phase 3, and you will apply to Google and Apple for those credentials yourself.',
+    a: 'Your own organization can self-host it in production for free under the Business Source License 1.1, with no per-play or per-license fees. Hosting it for others, serving more than one tenant, or offering it as a service needs a commercial license. The other catch: phase 1 is software protection only (ClearKey and HLS AES-128). Widevine and FairPlay are planned for phase 3, and if you self-host, you will apply to Google and Apple for those credentials yourself.',
   },
   {
     q: 'Can DRM with public source code actually be secure?',
