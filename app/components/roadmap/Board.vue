@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// The five phases from docs/architecture.md in the product repo. Only phase 1 is built; it is unreleased.
+// The five phases from docs/architecture.md in the product repo. Phase 1 is built, plus FairPlay and
+// the admin API from later phases (Postgres mode); all of it is unreleased.
 type Stage = 'built' | 'planned'
 
 interface Card {
@@ -19,6 +20,8 @@ const columns: { phase: number; stage: Stage; title: string; cards: Card[] }[] =
       { title: 'Key store, keys wrapped by a local master key' },
       { title: 'Playback tokens, policies, stream limits' },
       { title: 'CLI and Python token helper' },
+      { title: 'Postgres mode: tenants, admin API, signed webhooks, daily usage' },
+      { title: 'FairPlay Streaming licenses, with your own Apple credentials' },
     ],
   },
   {
@@ -36,7 +39,6 @@ const columns: { phase: number; stage: Stage; title: string; cards: Card[] }[] =
     title: 'Phase 3 · planned',
     cards: [
       { title: 'Widevine backend, once Google issues credentials' },
-      { title: 'FairPlay backend, once Apple issues credentials' },
     ],
   },
   {
@@ -46,7 +48,6 @@ const columns: { phase: number; stage: Stage; title: string; cards: Card[] }[] =
     cards: [
       { title: 'Console (Vue)' },
       { title: 'Persistent license log' },
-      { title: 'Admin API' },
       { title: 'CDN URL signing' },
     ],
   },

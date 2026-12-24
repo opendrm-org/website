@@ -1,13 +1,17 @@
 // Documentation pages served at /docs (Paper artboards "docs.open-drm.com — …").
 // Bodies are plain HTML in app/data/docs/, carried over from the static docs site
 // (opendrm-org/website PR #2). Every statement is pinned to opendrm-org/opendrm @ 7237255
-// and links to the source file and line it comes from.
+// and links to the source file and line it comes from. The FairPlay, Admin API and Postgres mode
+// pages are pinned to 7c09568 (opendrm-org/opendrm PRs #1 and #3); re-pin them after those merge.
 import quickstart from './docs/quickstart.html?raw'
 import clearkeyLicenseApi from './docs/clearkey-license-api.html?raw'
 import hlsKeyApi from './docs/hls-key-api.html?raw'
 import tokensAndPolicies from './docs/tokens-and-policies.html?raw'
 import limitations from './docs/limitations.html?raw'
 import requestFlow from './docs/request-flow.html?raw'
+import fairplay from './docs/fairplay.html?raw'
+import adminApi from './docs/admin-api.html?raw'
+import postgresMode from './docs/postgres-mode.html?raw'
 
 export interface DocPage {
   slug: string
@@ -46,12 +50,36 @@ export const docPages: DocPage[] = [
     html: hlsKeyApi,
   },
   {
+    slug: 'fairplay',
+    title: 'FairPlay Streaming',
+    description: 'FairPlay Streaming licenses in openDRM for Safari, iPhone, iPad and Apple TV: credentials, the KSM, configuration, packaging and endpoints.',
+    group: 'API reference',
+    file: 'fairplay.html',
+    html: fairplay,
+  },
+  {
+    slug: 'admin-api',
+    title: 'Admin API',
+    description: 'Reference for the openDRM admin API in Postgres mode: tenants, hosts, policies, keys, FairPlay credentials, usage and events.',
+    group: 'API reference',
+    file: 'admin-api.html',
+    html: adminApi,
+  },
+  {
     slug: 'tokens-and-policies',
     title: 'Tokens and policies',
     description: 'How openDRM playback tokens are formed and verified, how policies are configured, and the server configuration file.',
     group: 'Configure',
     file: 'tokens-and-policies.html',
     html: tokensAndPolicies,
+  },
+  {
+    slug: 'postgres-mode',
+    title: 'Postgres mode',
+    description: 'Run openDRM on Postgres: tenants, the admin API, signed webhooks and daily usage, and how to move keys over from file mode.',
+    group: 'Configure',
+    file: 'postgres-mode.html',
+    html: postgresMode,
   },
   {
     slug: 'limitations',

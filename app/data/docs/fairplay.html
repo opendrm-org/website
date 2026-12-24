@@ -1,0 +1,65 @@
+<h1>FairPlay Streaming</h1>
+
+<p>openDRM issues FairPlay Streaming (FPS) licenses for Safari on the Mac and for every browser and app on iPhone, iPad, Apple TV and Vision Pro. FairPlay licenses go through the same checks as ClearKey: playback token, policy, country, revoked devices and streams at once. FairPlay counts as hardware-backed, so it can receive keys created as hardware-only.</p>
+
+<h2 id="needs">What you need</h2>
+<p><strong>FairPlay credentials from Apple</strong>, issued to the Account Holder of your Apple Developer account (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/docs/getting-drm-credentials.md">docs/getting-drm-credentials.md</a>). They are yours: openDRM never applies for them on your behalf. You end up with four files:</p>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td><code>fps_certificate.bin</code></td><td>Your FPS certificate. Public; players download it.</td></tr>
+<tr><td>1024-bit private key (PEM)</td><td>The key you generated for the certificate request.</td></tr>
+<tr><td>2048-bit private key (PEM)</td><td>The second key you generated.</td></tr>
+<tr><td><code>provisioning_data.bin</code></td><td>From Apple's <code>fps_bundle.zip</code>.</td></tr>
+</table></div>
+<p>Credentials from before SDK 5 have an ASk (hex) instead of the 2048-bit key and provisioning data. openDRM accepts both.</p>
+<p><strong>Apple's Key Server Module (KSM).</strong> Apple's FairPlay Streaming Server SDK contains the KSM, which turns a device's request (SPC) into a license (CKC). Apple licenses it to your developer account, so openDRM can't ship it: download the SDK from <a href="https://developer.apple.com/streaming/fps/">developer.apple.com/streaming/fps</a>, build the reference server, and run it where only openDRM can reach it (localhost or a private network). Requests to the KSM carry your private keys.</p>
+
+<h2 id="configure">Configure</h2>
+<pre><code class="lang-json">"fairplay": {
+  "ksm_url": "http://127.0.0.1:8090/fps",
+  "lease_seconds": 43200,
+
+  "certificate_file": "fairplay/fps_certificate.bin",
+  "private_key_1024_file": "fairplay/priv_key_1024.pem",
+  "private_key_2048_file": "fairplay/priv_key_2048.pem",
+  "provisioning_data_file": "fairplay/provisioning_data.bin"
+}</code></pre>
+<ul>
+<li><code>ksm_url</code> turns FairPlay on. Without it the FairPlay endpoints answer 501.</li>
+<li><code>lease_seconds</code> is how long a key stays usable on the device (default 12 hours).</li>
+<li>The four file settings hold the default tenant's credentials (file mode, or one tenant in Postgres mode). Paths are relative to <code>opendrm.json</code>. Use <code>ask_env</code> (an environment variable holding the hex ASk) for pre-SDK 5 credentials, and <code>"encryption_scheme": "cbc-ts"</code> if you package with HLS sample-AES TS instead of fMP4 <code>cbcs</code>.</li>
+</ul>
+<p>In <a href="/docs/postgres-mode">Postgres mode</a> each tenant uploads its own credentials through <code>PUT /admin/v1/tenants/{id}/fairplay</code> (see <a href="/docs/admin-api#fairplay">Admin API</a>). openDRM checks that the 1024-bit key matches the certificate before storing anything, then wraps the private keys and provisioning data with the tenant's data key.</p>
+
+<h2 id="packaging">Package your content</h2>
+<p>Encrypt with <code>cbcs</code> (fMP4/CMAF) or sample-AES (TS) and write the key URI as <code>skd://&lt;key id&gt;</code>, with the key ID as a UUID or 32 hex characters.</p>
+<p><strong>Use the key ID as the IV.</strong> openDRM gives the KSM the key ID's 16 bytes as the content IV, so packagers that let you set the IV (Shaka Packager <code>--iv</code>, Bento4 <code>--iv</code>) must be given the same 16 bytes as the KID.</p>
+<p>Track names choose the content type Apple's KSM enforces: names containing <code>audio</code> are audio; <code>uhd</code>, <code>2160</code> or <code>4k</code> are UHD (HDCP Type 1); <code>sd</code> and <code>240</code> to <code>576</code> are SD; everything else is HD (HDCP Type 0, which Apple requires for HD).</p>
+
+<h2 id="endpoints">Endpoints</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /v1/fairplay/certificate</code></td><td>The tenant's <code>fps_certificate.bin</code>. Public; cacheable for an hour.</td></tr>
+<tr><td><code>POST /v1/license/fairplay</code></td><td>SPC in, CKC out. Needs the playback token (<code>Authorization: Bearer</code>, or <code>?token=</code>).</td></tr>
+</table></div>
+<p>Both routes are registered beside the ClearKey and HLS routes (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/license/license.go#L81-L90">internal/license/license.go:81-90</a>). The license endpoint accepts the request shapes players send and answers in the same shape:</p>
+<div class="table-wrap"><table>
+<tr><th>Request</th><th>Response</th></tr>
+<tr><td>Raw SPC bytes, key named with <code>?kid=</code> or <code>?uri=</code></td><td>Raw CKC (<code>application/octet-stream</code>)</td></tr>
+<tr><td><code>{"spc": "&lt;base64&gt;", "kid" or "uri": "skd://..."}</code></td><td><code>{"ckc": "&lt;base64&gt;"}</code></td></tr>
+<tr><td>Apple's sample format, <code>{"fairplay-streaming-request": {...}}</code></td><td><code>{"fairplay-streaming-response": {...}}</code></td></tr>
+<tr><td>Form <code>spc=&lt;base64&gt;&amp;assetId=&lt;kid&gt;</code></td><td><code>&lt;ckc&gt;base64&lt;/ckc&gt;</code></td></tr>
+</table></div>
+<p>If the request doesn't name the key, openDRM asks the KSM which asset the SPC is for, so <code>skd://&lt;key id&gt;</code> in the playlist is enough.</p>
+<p>Refusals use the same JSON as the <a href="/docs/clearkey-license-api">ClearKey license API</a>, plus:</p>
+<div class="table-wrap"><table>
+<tr><th>HTTP</th><th><code>reason</code></th><th>Meaning</th></tr>
+<tr><td>501</td><td><code>fairplay_unavailable</code></td><td>No KSM configured, or the tenant has no credentials.</td></tr>
+<tr><td>400</td><td><code>invalid_spc</code></td><td>The KSM rejected the SPC; <code>detail.ksm_status</code> has Apple's status code. The stream slot the request took is given back.</td></tr>
+</table></div>
+
+<h2 id="players">Player setup</h2>
+<ul>
+<li><strong>Safari (EME):</strong> fetch the certificate from <code>/v1/fairplay/certificate</code>, create the session with <code>skd://&lt;key id&gt;</code>, and POST the SPC to <code>/v1/license/fairplay</code> with the playback token.</li>
+<li><strong>iOS and tvOS (<code>AVContentKeySession</code>):</strong> use the same certificate URL; in <code>contentKeySession(_:didProvide:)</code> POST the SPC bytes to <code>/v1/license/fairplay</code> and hand the CKC bytes back.</li>
+</ul>

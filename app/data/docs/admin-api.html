@@ -1,0 +1,65 @@
+<h1>Admin API</h1>
+
+<p>Postgres mode only (see <a href="/docs/postgres-mode">Postgres mode</a>). It listens on <code>admin_listen</code> (default <code>127.0.0.1:8081</code>), not on the port players reach, and is off until <code>OPENDRM_ADMIN_TOKEN</code> (32 or more characters) is set. Every request needs the token as a bearer token (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/admin/admin.go#L70-L73">internal/admin/admin.go:70-73</a>):</p>
+<pre><code>Authorization: Bearer $OPENDRM_ADMIN_TOKEN</code></pre>
+<p>Bodies are JSON. Errors look like <code>{"error": {"code": "tenant_not_found", "message": "..."}}</code>.</p>
+
+<h2 id="instance">Instance and license</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /admin/v1/instance</code></td><td>Instance ID, version, edition, license state and tenant count.</td></tr>
+<tr><td><code>GET /admin/v1/license</code></td><td>License state: <code>edition</code>, <code>phase</code> (<code>none</code>, <code>active</code>, <code>grace</code>, <code>expired</code>), the license and <code>grace_ends</code>.</td></tr>
+<tr><td><code>PUT /admin/v1/license</code></td><td>Body: the Enterprise license file as issued. It is verified offline before it is stored.</td></tr>
+</table></div>
+
+<h2 id="tenants">Tenants</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /admin/v1/tenants</code></td><td>List tenants. Add <code>?include_deleted=true</code> for deleted ones still in their restore window.</td></tr>
+<tr><td><code>POST /admin/v1/tenants</code></td><td>Body <code>{"id", "name", "plan", "hosts": [...]}</code>. Answers <code>{"tenant", "token_secret"}</code>. The token secret is shown only here.</td></tr>
+<tr><td><code>GET /admin/v1/tenants/{id}</code></td><td>One tenant.</td></tr>
+<tr><td><code>POST /admin/v1/tenants/{id}/suspend</code>, <code>/resume</code></td><td>Playback is refused with <code>service_suspended</code> while suspended.</td></tr>
+<tr><td><code>DELETE /admin/v1/tenants/{id}</code></td><td>Stops playback. Restorable for 7 days (<code>purge_after</code>).</td></tr>
+<tr><td><code>POST /admin/v1/tenants/{id}/restore</code></td><td>Restores a deleted tenant within the window.</td></tr>
+<tr><td><code>POST /admin/v1/tenants/{id}/token-secret/rotate</code></td><td>Answers <code>{"token_secret"}</code>. The old secret stops working at once.</td></tr>
+<tr><td><code>POST /admin/v1/tenants/{id}/hosts</code></td><td>Body <code>{"host": "drm.example.com"}</code>.</td></tr>
+<tr><td><code>DELETE /admin/v1/tenants/{id}/hosts/{host}</code></td><td>Removes a hostname.</td></tr>
+</table></div>
+
+<h2 id="policies-keys">Policies and keys</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /admin/v1/tenants/{id}/policies</code></td><td>Stored policies, plus the <code>opendrm.json</code> ones for the <code>default</code> tenant (<code>source: "config"</code>).</td></tr>
+<tr><td><code>PUT /admin/v1/tenants/{id}/policies/{name}</code></td><td>A policy, in the same shape as in <code>opendrm.json</code> (see <a href="/docs/tokens-and-policies#policies">Policies</a>).</td></tr>
+<tr><td><code>DELETE /admin/v1/tenants/{id}/policies/{name}</code></td><td>Removes a stored policy.</td></tr>
+<tr><td><code>GET /admin/v1/tenants/{id}/keys</code></td><td>Key metadata, optionally <code>?title=</code>. Key material is never returned.</td></tr>
+<tr><td><code>POST /admin/v1/tenants/{id}/keys</code></td><td>Body <code>{"title", "track", "policy", "requires_hardware"}</code>.</td></tr>
+</table></div>
+
+<h2 id="fairplay">FairPlay credentials</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /admin/v1/tenants/{id}/fairplay</code></td><td>Describes the stored credentials: <code>subject</code>, <code>not_after</code>, <code>certificate_sha1</code>, <code>encryption_scheme</code>. Never the keys.</td></tr>
+<tr><td><code>PUT /admin/v1/tenants/{id}/fairplay</code></td><td>Body <code>{"certificate", "private_key_1024", "private_key_2048", "provisioning_data", "ask", "encryption_scheme"}</code>: binary files base64, keys PEM, ASk hex. See <a href="/docs/fairplay">FairPlay Streaming</a>.</td></tr>
+<tr><td><code>DELETE /admin/v1/tenants/{id}/fairplay</code></td><td>Removes them.</td></tr>
+</table></div>
+
+<h2 id="usage-events">Usage and events</h2>
+<div class="table-wrap"><table>
+<tr><th>Route</th><th>What it does</th></tr>
+<tr><td><code>GET /admin/v1/tenants/{id}/usage</code></td><td>Daily licenses granted and denied, and peak streams. <code>?from=YYYY-MM-DD&amp;to=</code>; default the last 30 days.</td></tr>
+<tr><td><code>GET /admin/v1/usage</code></td><td>Every tenant's daily usage, optionally <code>?tenant=&amp;from=&amp;to=</code>.</td></tr>
+<tr><td><code>GET /admin/v1/events</code></td><td>Events with <code>seq &gt; after</code>, oldest first, up to 1000. Query <code>?after=&amp;limit=&amp;tenant=</code>; resume from <code>next_after</code>.</td></tr>
+</table></div>
+
+<h2 id="errors">Error codes</h2>
+<div class="table-wrap"><table>
+<tr><th>HTTP</th><th>code</th></tr>
+<tr><td>400</td><td><code>invalid</code>, <code>bad_json</code>, <code>bad_date</code>, <code>unknown_policy</code>, <code>license_malformed</code>, <code>license_unknown_key</code>, <code>license_bad_signature</code>, <code>license_wrong_instance</code></td></tr>
+<tr><td>401</td><td><code>unauthorized</code></td></tr>
+<tr><td>403</td><td><code>edition_limit</code></td></tr>
+<tr><td>404</td><td><code>tenant_not_found</code>, <code>key_not_found</code>, <code>fairplay_not_configured</code>, <code>not_found</code></td></tr>
+<tr><td>409</td><td><code>tenant_exists</code>, <code>tenant_deleted</code>, <code>tenant_not_deleted</code>, <code>host_taken</code>, <code>secret_from_environment</code></td></tr>
+<tr><td>410</td><td><code>restore_window_passed</code></td></tr>
+</table></div>
+<p>The full route list is in <a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/admin/admin.go">internal/admin/admin.go</a> and <a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/docs/admin-api.md">docs/admin-api.md</a>.</p>
