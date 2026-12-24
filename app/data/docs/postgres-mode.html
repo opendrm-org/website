@@ -1,0 +1,38 @@
+<h1>Postgres mode</h1>
+
+<p>Set <code>OPENDRM_DATABASE_URL</code> and openDRM keeps tenants, keys and events in Postgres instead of <code>data/keys.json</code>, and turns on the admin API, webhooks and daily usage (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/config/config.go#L38-L46">internal/config/config.go:38-46</a>). Without it the server runs in file mode, exactly as in the <a href="/docs/quickstart">Quickstart</a>.</p>
+
+<h2 id="start">Start it</h2>
+<pre><code>export OPENDRM_DATABASE_URL=postgres://opendrm:secret@localhost:5432/opendrm
+export OPENDRM_ADMIN_TOKEN=$(openssl rand -hex 32)
+bin/opendrm serve</code></pre>
+<p><code>serve</code> migrates the database, then serves players on <code>listen</code> (<code>:8080</code>) and the admin API on <code>admin_listen</code> (default <code>127.0.0.1:8081</code>) (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/cmd/opendrm/main.go#L208-L218">cmd/opendrm/main.go:208-218</a>). The admin API stays off until <code>OPENDRM_ADMIN_TOKEN</code> is set to 32 or more characters.</p>
+<p>Check the instance:</p>
+<pre><code>curl -H "Authorization: Bearer $OPENDRM_ADMIN_TOKEN" localhost:8081/admin/v1/instance</code></pre>
+
+<h2 id="import">Move keys from file mode</h2>
+<p>Keys created in file mode can be copied in. Use the same master key, because the import unwraps each key from <code>keys.json</code> and wraps it again for the tenant (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/cmd/opendrm/main.go#L372-L413">cmd/opendrm/main.go:372-413</a>):</p>
+<pre><code>bin/opendrm keys import -from data/keys.json</code></pre>
+<p>Keys already in the database are skipped, so the command can be run again.</p>
+
+<h2 id="modes">File mode and Postgres mode</h2>
+<div class="table-wrap"><table>
+<tr><th></th><th>File mode</th><th>Postgres mode</th></tr>
+<tr><td>Turned on by</td><td>no <code>OPENDRM_DATABASE_URL</code></td><td><code>OPENDRM_DATABASE_URL</code> set</td></tr>
+<tr><td>Tenants</td><td>one</td><td>one under the free grant; more need an Enterprise license file</td></tr>
+<tr><td>Keys</td><td><code>data/keys.json</code></td><td>Postgres, wrapped with the tenant's data key</td></tr>
+<tr><td>Admin API, webhooks, usage</td><td>no</td><td>yes</td></tr>
+</table></div>
+
+<h2 id="tenants">Tenants</h2>
+<p>Each tenant is served on its own hostnames and has a random 32-byte data key, stored wrapped by the master key. The tenant's content keys and token secret are wrapped by that data key, so a key row copied to another tenant cannot be unwrapped there.</p>
+<p>Deleting a tenant stops its playback at once. It can be restored for 7 days (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/tenant/tenant.go#L34-L35">internal/tenant/tenant.go:34-35</a>); after that an hourly job purges it and destroys its data key (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/jobs/jobs.go">internal/jobs/jobs.go</a>). Tenants, hosts, policies and keys are managed through the <a href="/docs/admin-api">admin API</a>.</p>
+
+<h2 id="webhooks">Webhooks</h2>
+<p>Add endpoints to <code>opendrm.json</code>. Each one receives every event, signed with the secret held in the environment variable that <code>secret_env</code> names (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/config/config.go#L82-L87">internal/config/config.go:82-87</a>):</p>
+<pre><code class="lang-json">"webhooks": [
+  { "url": "https://example.com/hooks/opendrm", "secret_env": "OPENDRM_WEBHOOK_SECRET" }
+]</code></pre>
+<p>Events are sent as CloudEvents and signed the way Standard Webhooks specifies (<a class="src" href="https://github.com/opendrm-org/opendrm/blob/7c095684075e11411169c1e2d9f992dcaea66db6/internal/events/deliver.go#L35-L37">internal/events/deliver.go:35-37</a>). Give the secret as <code>whsec_</code> plus base64, and receivers can verify deliveries with any Standard Webhooks library using the same string:</p>
+<pre><code>export OPENDRM_WEBHOOK_SECRET=whsec_$(openssl rand -base64 32)</code></pre>
+<p>The same events can be read back from <code>GET /admin/v1/events</code>.</p>
