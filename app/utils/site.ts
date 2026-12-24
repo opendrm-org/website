@@ -21,6 +21,7 @@ export const mainNav: NavItem[] = [
   { label: 'Product', to: '/product' },
   { label: 'DRM support', to: '/drm-support' },
   { label: 'Self-host', to: '/self-hosting' },
+  { label: 'Cloud', to: '/cloud' },
   { label: 'Cost calculator', to: '/cost-calculator' },
   { label: 'Pricing', to: '/pricing' },
   { label: 'Docs', to: DOCS_URL },
@@ -44,6 +45,7 @@ export const footerColumns: { title: string; links: NavItem[] }[] = [
     title: 'Get started',
     links: [
       { label: 'Self-hosting', to: '/self-hosting' },
+      { label: 'openDRM Cloud', to: '/cloud' },
       { label: 'Cost calculator', to: '/cost-calculator' },
       { label: 'Compare', to: '/compare' },
       { label: 'Use cases', to: '/use-cases' },

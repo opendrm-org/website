@@ -3,8 +3,9 @@
     <p class="eyebrow">Pricing</p>
     <h1 class="headline">Free to self-host. No meter on your viewers.</h1>
     <p class="lead">
-      openDRM is free in production for a single organization under the Business Source License 1.1. Use beyond that
-      grant needs a commercial license. Self-hosting carries no per-license, per-play or per-device fees.
+      openDRM is free in production for a single organization under the Business Source License 1.1. openDRM Cloud,
+      where we run it for you, is coming. Use beyond the grant needs an Enterprise license. None of them charge per
+      license, per play or per device.
     </p>
   </section>
 </template>
