@@ -2,11 +2,15 @@
 const points = [
   {
     lead: 'No per-license, per-play or per-device fees.',
-    body: 'Self-hosting under the grant carries no license fee. Stream limits are a policy you set, not a meter.',
+    body: 'Self-hosting under the grant carries no license fee, and no plan bills a viewer. Stream limits are a policy you set, not a meter.',
   },
   {
     lead: 'Your DRM credentials.',
     body: 'When Widevine and FairPlay arrive (planned · phase 3), the agreements are in your name: Google charges no fee for Widevine, and FairPlay comes with the Apple Developer Program at US$99 a year.',
+  },
+  {
+    lead: 'openDRM Cloud is not live yet.',
+    body: 'Cloud prices, limits and the launch date are not final and will be published before launch. Stream limits on Cloud are capacity, not a meter: if you outgrow one, you move up a plan.',
   },
   {
     lead: 'The LICENSE file is binding.',

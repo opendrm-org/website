@@ -1,49 +1,20 @@
 <script setup lang="ts">
-// The two ways to use openDRM under its LICENSE (BSL 1.1). The LICENSE file is binding; this is a summary.
-const plans = [
-  {
-    tier: 'SELF-HOSTED',
-    price: 'Free',
-    per: null,
-    desc: 'Production use by a single organization (one legal entity and the affiliates it controls). BSL 1.1 Additional Use Grant.',
-    features: [
-      'For video your organization owns or is licensed to distribute',
-      'You do not host, operate or manage it for any third party',
-      'You serve one tenant per deployment',
-      'You do not offer it, or a product whose value derives substantially from it, as a hosted, managed, embedded or white-labelled service',
-      "A contractor may run it for a client, in the client's own infrastructure, serving only that client",
-      'Each version becomes Apache-2.0 four years after its first public release',
-    ],
-    cta: 'How to self-host',
-    to: '/self-hosting',
-    featured: true,
-  },
-  {
-    tier: 'COMMERCIAL LICENSE',
-    price: 'By agreement',
-    per: null,
-    desc: 'From the Licensor, Shipscale Software Solutions Private Limited.',
-    features: [
-      'Needed for any production use beyond the grant',
-      'For example: hosting or operating openDRM for third parties',
-      'Serving more than one tenant from one deployment',
-      'Offering it as a hosted or managed service',
-      'No published terms or contact address yet',
-    ],
-    cta: 'Ask on GitHub issues',
-    to: GITHUB_ISSUES,
-    featured: false,
-  },
-]
+import { plans as allPlans, type PlanKind } from '~/data/plans'
+
+// The LICENSE file is binding; the self-hosted card is a summary of its grant.
+const props = defineProps<{ only?: PlanKind }>()
+const plans = computed(() => (props.only ? allPlans.filter((p) => p.kind === props.only) : allPlans))
 </script>
 
 <template>
-  <section class="pricing-plans section" aria-label="License options">
+  <section class="pricing-plans section" :aria-label="only === 'cloud' ? 'Cloud plans' : 'Plans and licenses'">
     <ul class="plan-list">
       <li v-for="plan in plans" :key="plan.tier" class="plan" :class="{ featured: plan.featured }">
         <div class="plan-head">
-          <h2 class="tier">{{ plan.tier }}</h2>
-          <p class="price">
+          <h2 class="tier">
+            {{ plan.tier }}<span v-if="plan.placeholder" class="tag">Coming soon</span>
+          </h2>
+          <p class="price" :class="{ tba: plan.placeholder }">
             {{ plan.price }}<span v-if="plan.per" class="per">{{ plan.per }}</span>
           </p>
           <p class="desc">{{ plan.desc }}</p>
@@ -100,6 +71,17 @@ const plans = [
   line-height: 16px;
 }
 
+.tag {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: var(--color-signal);
+  color: var(--color-ink);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  vertical-align: 1px;
+}
+
 .price {
   flex-shrink: 0;
   min-height: 48px;
@@ -109,6 +91,13 @@ const plans = [
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 48px;
+}
+
+.price.tba {
+  display: flex;
+  align-items: end;
+  font-size: 28px;
+  line-height: 32px;
 }
 
 .per {
@@ -167,11 +156,28 @@ const plans = [
   .plan + .plan {
     border-left: 1px solid var(--color-rule);
   }
+
+  /* Two columns: share the borders between neighbours. */
+  .plan:nth-child(even) {
+    border-left: 0;
+  }
+
+  .plan:nth-child(n + 3) {
+    border-top: 0;
+  }
 }
 
 @media (max-width: 640px) {
   .plan-list {
     grid-template-columns: 1fr;
+  }
+
+  .plan:nth-child(even) {
+    border-left: 1px solid var(--color-rule);
+  }
+
+  .plan + .plan {
+    border-top: 0;
   }
 }
 </style>
